@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומי: הלימוד היומי, במקום אחד</title>
+<meta name="description" content="סדרי הלימוד היומיים במקום אחד, חינם. אפליקציה לאנדרואיד, גרסה לרכב וגרסת דפדפן אופליין לאייפון.">
+<meta name="theme-color" content="#EADCBB" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0B1526" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<script src="count.js" defer></script>
+<link rel="preload" href="fonts/NotoSerifHebrew-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<script>document.documentElement.className='js'</script>
+<style>
+/* The home page of the site: a gate made of letters, and a page behind it. No picture is drawn here; the ornament is text (letters.js).
+   Without a script everything is on the page, in a row. The script adds the class walks where one goes through the gate by scrolling. */
+@font-face{font-family:Ui;src:url(fonts/ToremezUIHumanist-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Ui;src:url(fonts/ToremezUIHumanist-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Sefer;src:url(fonts/NotoSerifHebrew-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Sefer;src:url(fonts/NotoSerifHebrew-Bold.ttf);font-weight:700;font-display:swap}
+
+/* b1-b3: the ground, from its light outwards. s…: on a sheet of parchment. m…: the small letters. w…: the small letters inside a big word */
+:root{color-scheme:light dark;--ink:#F1E8D2;--soft:#BDBAB0;--gold:#E9BC55;--btn:#E9BC55;--on:#14213A;--rule:#E9BC5538;--b1:#22395F;--b2:#13223D;--b3:#0B1526;
+--sheet:#F7EFDC;--si:#17233C;--ss:#565043;--sg:#825005;--sl:#17233C2e;--mark:#EAC46A80;--band:#14213A;
+--mi:#EADFC4;--mg:#F0C35A;--ei:#4B4A48;--eg:#A66300;--wi:#1A2A47;--wg:#9A5B00;--w1:#FFFBEF;--w2:#F6EACB;--w3:#E6CF9B;--wt:.62}
+@media(prefers-color-scheme:light){:root{--ink:#17233C;--soft:#565248;--gold:#825005;--btn:#1B2C4E;--on:#FBF3DF;--rule:#17233C2e;--b1:#FFFBF0;--b2:#F4EAD2;--b3:#EADCBB;--sheet:#FFFBF0;
+--mi:#1B2C4E;--mg:#A66300;--wi:#F3E3B8;--wg:#FFD370;--w1:#31507F;--w2:#1F3560;--w3:#14233F;--wt:.55}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--b3);color:var(--ink);font:400 18px/1.6 Ui,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+img{display:block;height:auto}canvas{display:block;pointer-events:none}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.nb{white-space:nowrap}.wrap{max-width:1240px;margin:auto;padding:0 34px}
+.btn{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:4px;background:var(--btn);color:var(--on);font-weight:700;white-space:nowrap;transition:filter .2s}
+.btn:hover{filter:brightness(1.12)}
+.two{display:inline-flex;gap:9px;align-items:center;min-height:48px;font-weight:700;white-space:nowrap;transition:color .2s}.two:hover{color:var(--gold)}
+
+/* The strip above */
+.top{position:fixed;inset:0 0 auto;z-index:9;display:flex;justify-content:space-between;align-items:center;height:62px;padding:0 34px;font-size:17px;transition:background-color .3s}
+.top.on{background:var(--b3);box-shadow:0 1px 0 var(--rule)}
+.top nav{display:flex;gap:24px}.top nav>*{min-height:44px;display:flex;align-items:center;transition:color .2s}.top nav>:hover{color:var(--gold)}
+.home{display:flex;gap:10px;align-items:center;min-height:44px;font:700 22px Sefer}.js .home{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.js .top.on .home{opacity:1;visibility:visible}
+
+/* The gate */
+.walk{position:relative}.hero{position:relative;overflow:hidden;background:radial-gradient(60% 62% at 50% 46%,var(--b1) 0,var(--b2) 46%,var(--b3) 100%);padding-top:62px}
+#gate{position:absolute;inset:0 auto auto 0}
+.when{display:flex;align-items:center;gap:4px;font:700 19px Sefer;position:relative;z-index:2;padding:22px 18px 0}
+.when button{min-width:36px;min-height:44px;display:grid;place-items:center;transition:color .2s}.when button:hover{color:var(--gold)}.when .back{font:700 16px Ui;color:var(--gold);padding:0 8px}
+.in{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;margin:auto}
+h1{font:700 120px/1.2 Sefer;color:var(--gold)}.js h1{position:absolute;opacity:0;font-size:20px}
+.lead{font:700 25px/1.5 Sefer;text-wrap:balance;min-height:75px;margin-top:8px}
+.act{display:flex;gap:0 20px;align-items:center;justify-content:center;margin-top:20px}
+.fine{color:var(--soft);font-size:16px;margin-top:8px}
+.peek{width:236px;margin-top:34px;border-radius:24px 24px 0 0;box-shadow:0 0 0 1px #E9BC5555,0 0 90px #F0D79A33}
+.sides{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:10px 18px 50px}
+.side a{display:block;padding:7px 0 9px;border-top:1px solid var(--rule);line-height:1.35}
+.side b{display:block;font:700 19px/1.4 Sefer;transition:color .2s}.side span{color:var(--soft);font-size:16px}.side a:hover b,.side .on b{color:var(--gold)}
+@media(min-width:1240px){
+ .js .hero{height:100vh;min-height:640px;padding:0;--gw:min(880px,100vw - 540px);--sw:calc((100vw - var(--gw))/2 - 64px)}
+ .js .when{position:absolute;top:9px;right:34px;padding:0}.js .when [data-step="-1"]{margin-right:-10px}
+ .js .in{position:absolute;left:50%;transform:translateX(-50%)}
+ .js .side{position:absolute;top:max(196px,24vh);width:var(--sw)}.js .side.r{right:34px}.js .side.l{left:34px}.js .sides{position:static;padding:0}
+}
+@media(min-width:1240px) and (max-height:820px){.js .side{top:132px}.side a{padding:4px 0 5px}.side b{font-size:17px}.side span{font-size:15px}.lead{min-height:66px;font-size:22px}.act{margin-top:12px}}
+
+/* The page behind it */
+.inside{padding:64px 0 90px}
+.sheet{position:relative;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl)}
+.inside .sheet{width:min(1240px,100vw - 80px);margin:auto;padding:44px}
+.edge{position:absolute;inset:0;pointer-events:none}
+.page{border:1.5px solid var(--sl);padding:0 30px 26px;position:relative}
+.rh{display:grid;grid-template-columns:1fr auto 1fr;font:700 18px Sefer;padding:12px 0;border-bottom:3px double var(--sl);margin-bottom:24px}.rh h2{font:inherit}.rh .date{text-align:left}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr) 216px}
+.cols>*{padding:0 26px}.sayc{padding-right:0;border-left:1px solid var(--sl)}.pic{padding-left:0;border-right:1px solid var(--sl)}
+.panel{float:right;position:relative;width:250px;height:138px;margin:6px 0 8px 24px;background:var(--band);display:none;place-items:center}.js .panel{display:grid}
+.words p{font:700 24px/1.78 Sefer}.words p a{border-bottom:2px solid var(--sg);transition:background-color .3s}.words p a:hover,.words p .at{background:var(--mark)}
+.words .tip{font:400 16px/1.6 Ui;color:var(--ss);margin-top:14px}
+.say article+article{margin-top:22px}.js .say article{display:none;margin:0}.js .say .at{display:block}
+.say h3{font:700 22px/1.5 Sefer;color:var(--sg)}.say{font:400 18px/1.6 Sefer}.say p+p,.say ol+p{margin-top:8px}.say ol{padding-right:22px}.say .soft{color:var(--ss);font-size:16px}.js .say{min-height:236px}
+.zm{border-top:1px solid var(--sl);margin-top:14px;padding-top:12px;font-size:16px;line-height:1.75}.zm h3{font:700 17px Sefer;color:var(--sg)}.zm div{display:flex;justify-content:space-between}
+.pic img{width:190px;border-radius:18px;box-shadow:0 0 0 1px var(--sl),0 10px 26px #0002;display:none}.pic .at{display:block}
+/* Going through: the stage stands still while the gate comes nearer, and after it the page moves as usual */
+.walks .walk{height:calc(var(--z) + 100vh + var(--more,0px))}
+.walks .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--b3)}
+.walks .hero{position:absolute;inset:0}
+.walks .inside{position:absolute;inset:0;padding:0;opacity:0;pointer-events:none;overflow:clip}.walks .inside.live{pointer-events:auto}
+.walks .sheet{will-change:transform}.walks .inside .sheet{position:absolute;left:50%;top:var(--at,80px);box-shadow:0 30px 90px #0007}
+
+/* The subjects: the list of contents of a book, with letters between the name and the place */
+.part{position:relative;padding:92px 0;scroll-margin-top:-18px;background:radial-gradient(70% 60% at 50% 42%,var(--b2),var(--b3))}
+.part h2{font:700 52px/1.2 Sefer}.sub{color:var(--soft);margin:6px 0 34px}
+#perushim{position:absolute;top:0}
+.toc{position:relative}.lead2{position:absolute;inset:0 0 auto auto}
+.sd{position:static;scroll-margin-top:90px}.sd>summary{position:relative;display:flex;align-items:baseline;gap:14px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;border-top:1px solid var(--rule);transition:color .2s}
+summary::-webkit-details-marker{display:none}
+.sd>summary b{font:700 23px/1.5 Sefer;white-space:nowrap}.sd>summary i{flex:1}.sd>summary span{color:var(--soft);font-size:17px}.sd>summary:hover,.sd[open]>summary{color:var(--gold)}
+.bd{position:relative;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl);padding:50px 52px;margin:4px 0 20px}
+.bd .panel{float:none;width:auto;height:116px;margin:0 0 20px}
+.bd .today{font:700 20px/1.5 Sefer;white-space:pre-line;color:var(--sg);margin-bottom:6px}.bd .today:empty{display:none}
+.bd>b{display:block;margin-top:18px;font:700 17px Sefer;color:var(--sg)}.bd p+p{margin-top:8px}.soft{color:var(--soft);font-size:16px}
+.files a{display:flex;align-items:center;gap:9px;min-height:44px;border-top:1px solid var(--rule);font-weight:700;transition:color .2s}.files a:hover{color:var(--gold)}.files small{color:var(--soft);font-weight:400;font-size:15px;margin-right:auto}
+.files .i{width:18px;height:18px}
+.bd details,.how,.way details,.end details{margin-top:14px}.bd details summary,.how summary,.way summary,.end summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:8px;list-style:none}
+details summary .i{transition:transform .3s}details[open]>summary .i{transform:rotate(180deg)}
+.how{border-top:1px solid var(--rule);padding-top:8px;margin:0}.how ol{padding-right:22px}.how li+li,.how ol+p,.how p+.files,.how .files+p{margin-top:8px}.how .files{max-width:420px}
+.how summary{font:700 19px Sefer}
+@media(min-width:1240px){
+ .js .toc>*:not(canvas){width:calc(100% - 500px)}
+ .js .sd[open]>.bd{position:absolute;left:0;top:0;width:450px;margin:0}
+ .js .sd[open]>summary:after{content:"";position:absolute;left:-26px;top:50%;border:7px solid transparent;border-right:0;border-left-color:var(--gold);margin-top:-6px}
+}
+
+/* Three gates */
+.inst{display:grid;grid-template-columns:minmax(0,1fr) 450px;gap:50px;align-items:start}
+.gates{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.gates>canvas{position:absolute;inset:0;z-index:1}
+.gate{text-align:center;position:relative}.gate .pit{display:block;position:relative;height:400px;overflow:hidden;clip-path:inset(0)}
+.gate img{position:absolute;left:50%;bottom:0;width:62%;aspect-ratio:540/1122;object-fit:cover;transform:translate(-50%,0);border-radius:12px 12px 0 0;opacity:1}.gate .wide{object-position:100% 0}
+.gate strong{display:block;font:700 23px/1.4 Sefer;padding-top:12px;transition:color .2s}.gate:hover strong,.gate[aria-selected=true] strong{color:var(--gold)}
+.js .gate img{opacity:.34;transform:translate(-50%,26%);transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}.js .gate:hover img{opacity:.6}.js .gate[aria-selected=true] img{opacity:1;transform:translate(-50%,0)}
+.way{position:relative}.way article{position:relative;scroll-margin-top:80px;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl);--btn:#1B2C4E;--on:#FBF3DF;padding:46px 52px}.way article+article{margin-top:24px}.js .way article{display:none;margin:0}.js .way .at{display:block}
+.way h3{font:700 26px/1.4 Sefer;margin-bottom:8px}.way ol{padding-right:22px;margin:10px 0 18px}.way li+li{margin-top:8px}.way li::marker,.how li::marker,.say li::marker{color:var(--gold);font-weight:700}
+.way .soft{margin-top:8px}.way details{margin-top:4px}code{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;font-size:14px}
+
+/* The end, and the lines that grow shorter, as at the end of a book */
+.end{border-top:1px solid var(--rule);padding:44px 0 40px;text-align:center}.psak{font:700 21px Sefer}.ends{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px;margin-top:10px}
+.end .two{font-weight:400;text-decoration:none}.still{display:none}.js .still{display:inline-flex}.still .b,.still[aria-pressed=true] .a{display:none}.still[aria-pressed=true] .b{display:block}.calm .still{display:none}
+.end details p{max-width:80ch;margin:8px auto 0;text-align:right}.end a{text-decoration:underline;text-underline-offset:4px}.end summary{font-weight:400}.tam{margin:34px auto 0}
+
+/* The films */
+dialog{width:min(420px,100vw - 28px);max-height:96dvh;padding:14px;border:1px solid #E9BC5555;border-radius:4px;background:#0B1526;color:#F1E8D2}dialog::backdrop{background:#060C18CC}
+dialog video{display:block;width:100%;aspect-ratio:9/16;max-height:calc(96dvh - 92px);background:#0F1A28}
+.reel{display:flex;gap:6px;margin-bottom:10px}.reel :is(button,a){min-height:44px;padding:0 12px;border-radius:4px;font-weight:700;font-size:16px;display:flex;align-items:center}.reel [aria-pressed=true]{background:#F1E8D2;color:#0B1526}.reel .x{margin-inline-start:auto}
+
+@media(max-width:1239px){
+ .inst{grid-template-columns:1fr;gap:28px}.gates{max-width:640px;margin:auto;width:100%}
+ .hero{padding-top:56px}.when{justify-content:center;padding-top:18px}.side{max-width:460px;width:100%}.side.r{justify-self:end}
+ .inside{padding:30px 0 40px}.inside .sheet{width:auto;margin:0 10px;padding:24px}.page{padding:0 14px 20px}
+ .js .home{opacity:1;visibility:visible}
+}
+@media(max-width:900px){
+ .cols{grid-template-columns:1fr}.cols>*{padding:0;border:0}.sayc{border-bottom:1px solid var(--sl);padding-bottom:14px;margin-bottom:16px}.js .say{min-height:0}.zm{display:none}
+ .pic{margin:24px auto 0}.pic img{width:210px}
+}
+@media(max-width:760px){
+ .wrap{padding:0 18px}.top{height:56px;padding:0 14px;font-size:16.5px;background:var(--b3)}.top nav{gap:16px}.home span{display:none}.home{min-width:30px}
+ .in .lead{font-size:20px;min-height:90px;margin-top:0}.act{flex-wrap:wrap;margin-top:8px;width:100%}.act .btn{width:100%}.peek{display:none}.fine{font-size:15px;margin-top:0;padding:0 4px}
+ .side b{font-size:17px}.side span{font-size:15.500px;display:block}
+ .rh{grid-template-columns:auto 1fr;gap:12px;font-size:16px}.rh h2{text-align:left}.rh .date{display:none}
+ .inside .panel{width:140px;height:86px;margin-left:16px}.words p{font-size:20.500px}
+ .part{padding:56px 0;scroll-margin-top:16px}.part h2{font-size:38px}.sub{margin-bottom:22px}
+ .sd>summary{flex-wrap:wrap;gap:0 14px;padding:9px 0 10px}.sd>summary b{font-size:21px;white-space:normal}.sd>summary i{display:none}.sd>summary span{flex-basis:100%;font-size:16px}
+ .bd,.way article{padding:44px 40px 40px}.bd .panel{height:92px}
+ .gates{gap:8px}.gate .pit{height:196px}.gate img{border-radius:6px 6px 0 0}.gate strong{font-size:18px;padding-top:6px}.way .btn{width:100%}
+}
+@media(max-width:350px){.top nav{gap:9px;font-size:15px}.top nav>*{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{canvas,.top{display:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="#shaar" aria-label="יומי, לתחילת הדף"><img src="img/icon.svg" width="30" height="30" alt=""><span>יומי</span></a><nav aria-label="חלקי הדף"><a href="#daf">מה יש</a><a href="#sdarim">הסדרים</a><a href="#hatkana">התקנה</a><a href="guide/">מדריך</a><button type="button" data-films>סרטון</button></nav></header>
+<main>
+<div class="walk"><div class="stage">
+<section class="hero" id="shaar" aria-label="יומי">
+<canvas id="gate" aria-hidden="true"></canvas>
+<div class="room"><div class="in">
+<h1>יומי</h1><canvas id="word" aria-hidden="true"></canvas>
+<p class="lead" aria-live="polite">כל סדרי הלימוד היומיים במקום אחד: מה לומדים היום, הטקסט, הפירוש וסימון.</p>
+<div class="act"><a class="btn" href="download/yomi.apk" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדה לאנדרואיד</a><a class="two" href="#iphone"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500l4-4 4 4M7 11H5.500v9h13v-9H17"/></svg>לאייפון</a><a class="two" href="#car"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l1.600-5h10.800L19 12M4 12h16v5H4zM6.500 17v2M17.500 17v2M7 14.500h1.500M15.500 14.500H17"/></svg>לרכב</a></div>
+<p class="fine">חינם, בלי פרסומות. גרסה 1.11.0, <span class="nb">43 מ״ב</span>, לאנדרואיד 8 ומעלה.</p>
+<img class="peek" src="img/sefer.webp" width="540" height="1122" alt="">
+</div></div>
+<div class="when"><button type="button" data-step="-1" aria-label="ליום הקודם" title="ליום הקודם" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><b aria-live="polite">הלימוד היומי</b><button type="button" data-step="1" aria-label="ליום הבא" title="ליום הבא" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="back" hidden>להיום</button></div>
+<div class="sides"><ul class="side r"><li><a href="#seder-daf" data-i="4"><b>דף יומי</b><span></span></a></li><li><a href="#seder-shnayim" data-i="0"><b>שניים מקרא ואחד תרגום</b><span></span></a></li><li><a href="#seder-mishna" data-i="5"><b>משנה יומית</b><span></span></a></li><li><a href="#seder-halacha" data-i="10"><b>הלכה יומית</b><span></span></a></li><li><a href="#seder-rambam" data-i="7"><b>רמב״ם, פרק</b><span></span></a></li><li><a href="#seder-tehillim" data-i="2"><b>תהילים חודשי</b><span></span></a></li><li><a href="#seder-nach" data-i="9"><b>נ״ך יומי</b><span></span></a></li></ul><ul class="side l"><li><a href="#seder-chok" data-i="1"><b>חק לישראל</b><span></span></a></li><li><a href="#seder-tanya" data-i="12"><b>תניא</b><span></span></a></li><li><a href="#seder-chofetz" data-i="11"><b>חפץ חיים</b><span></span></a></li><li><a href="#seder-mishna" data-i="6"><b>פרק משנה</b><span></span></a></li><li><a href="#seder-rambam" data-i="8"><b>רמב״ם, 3 פרקים</b><span></span></a></li><li><a href="#seder-tehillim" data-i="3"><b>תהילים שבועי</b><span></span></a></li><li><a href="#seder-yerushalmi" data-i="13"><b>ירושלמי</b><span></span></a></li></ul></div>
+</section>
+<section class="inside" id="daf" aria-label="מה יש ביומי">
+<div class="sheet"><canvas class="edge" aria-hidden="true"></canvas><div class="page">
+<div class="rh"><span>יומי</span><h2>מה יש ביומי</h2><span class="date"></span></div>
+<div class="cols">
+<div class="sayc"><div class="say" aria-live="polite">
+<article id="d-today"><h3>הלימוד של היום</h3><p>כל הסדרים שבחרתם ברשימה אחת, ולצד כל אחד מה לומדים היום. סימון בלחיצה, ורואים כמה הושלם.</p><p>באנדרואיד יש גם ווידג׳ט: אותה רשימה על מסך הבית, עם סימון.</p></article>
+<article id="d-text"><h3>הטקסט</h3><p>הטקסט של כל סדר נמצא בתוך האפליקציה. אות רגילה או אות ספר תורה, עם תגין או בלי. גודל, ניקוד, טעמים, צבעים ורקע נקבעים לכל סדר בנפרד, או לכולם יחד.</p><p>גלילה אוטומטית: הטקסט נע לבד במהירות שבוחרים. אצבע על המסך עוצרת אותו.</p></article>
+<article id="d-perush"><h3>הפירוש שעליה</h3><p>לחיצה על פסוק או על מילה פותחת את הפירוש. קו מתחת למילים: יש עליהן פירוש. אפשר לבחור כמה פירושים, ולהציג אותם גם בכתב רש״י.</p><p>ההתקנה כוללת את הטקסטים. פירושים מורידים לפי בחירה, מתוך יומי.</p></article>
+<article id="d-targum"><h3>תרגום לעברית</h3><p>״חברותא״, לכל הש״ס: לחיצה על מילה בגמרא מציגה את תרגום המשפט שלה.</p><p>מורידים אותו ב״הורדת פירושים״.</p></article>
+<article id="d-tzura"><h3>צורת הדף</h3><p>גמרא, רש״י ותוספות במבנה של הדף המודפס, בכל הש״ס. זה טקסט ולא תמונה, ולכן הוא חד בכל גודל.</p><p>שאלה ותשובה, קושיה ותירוץ, ראיה, מעשה ומסקנה מסומנים בצבעים, לפי לשונות הגמרא. אפשר להסתיר.</p></article>
+<article id="d-hashlamot"><h3>השלמות</h3><p>מה שהוחמץ מרוכז לפי סדר. אפשר לסמן, לדלג ולבטל.</p><p>כשמחליפים טלפון, שומרים את הסדרים והסימונים לקובץ גיבוי ומשחזרים.</p></article>
+<article id="d-tizkoret"><h3>תזכורת</h3><p>שעה לכל סדר, ותזכורת ערב רק אם נשאר מה ללמוד. שקט בשבת וביום טוב.</p><p>באייפון התזכורות מגיעות דרך היומן של הטלפון, גם אם כבר סיימתם ללמוד.</p></article>
+<article id="d-luach"><h3>הלוח וזמני היום</h3><p>בוחרים תאריך ורואים את כל הלימודים של אותו יום, וגם את זמני היום בעיר שלכם. למי שרוצה, היום מתחלף בשקיעה.</p><p class="soft">הזמנים מחושבים בשיטה שהותאמה ללוח המאור של ישיבת אור החיים. אלה אינם הלוח עצמו, וייתכן הבדל של דקה או שתיים.</p></article>
+<article id="d-ishi"><h3>יומי אישי</h3><p>בוחרים ספר או חלק ממנו, או משימה משלכם, קצב וימי לימוד. בסיום אפשר לחזור מההתחלה.</p></article>
+<article id="d-yachad"><h3>יחד עם חברים</h3><ol><li>יוצרים יומי אישי ולוחצים ״שמירה ושיתוף עם אחרים״.</li><li>שולחים את הקישור.</li><li>המקבל לוחץ עליו, והיומי נוסף אצלו. באייפון מעתיקים את ההזמנה ומדביקים אותה ביומי.</li></ol><p>כולם לומדים את אותו הלימוד בכל יום. הסימונים של כל אחד נשארים אצלו.</p></article>
+<article id="d-offline"><h3>בלי אינטרנט</h3><p>הטקסטים בתוך האפליקציה, פירוש שהורד נשאר בה, והנתונים נשארים בטלפון.</p><p>באנדרואיד היא פונה רק לאתר הזה: כדי להוריד פירושים שבחרתם, וכדי לבדוק אם יש גרסה חדשה. את הבדיקה אפשר לכבות.</p></article>
+<article id="d-itzuv"><h3>שלושה עיצובים</h3><p>ספר, תכלת וזית. כל אחד בבהיר ובכהה. בתמונה: זית, בכהה.</p></article>
+</div><div class="zm" hidden></div></div>
+<div class="words"><span class="panel" aria-hidden="true"><canvas></canvas></span><p>פותח לפניכם את <a href="#d-today" data-p="sefer">הלימוד של היום</a> בכל ספר שבחרתם. <a href="#d-text" data-p="reader">הטקסט</a> כבר כאן: לוחצים וקוראים. לחיצה על מילה פותחת את <a href="#d-perush" data-p="gemara">הפירוש שעליה</a>, ובגמרא גם <a href="#d-targum" data-p="gemara">תרגום לעברית</a> ואת <a href="#d-tzura" data-p="daf">צורת הדף</a>. סיימתם? מסמנים. מה שהוחמץ מחכה ב<a href="#d-hashlamot" data-p="techelet">השלמות</a>, ו<a href="#d-tizkoret" data-p="sefer">תזכורת</a> מגיעה בשעה שקבעתם. <a href="#d-luach" data-p="calendar">הלוח וזמני היום</a> מראים כל תאריך. רוצים ספר אחר, או קצב אחר? יוצרים <a href="#d-ishi" data-p="personal">יומי אישי</a>, ולומדים אותו <a href="#d-yachad" data-p="personal">יחד עם חברים</a>. והכול <a href="#d-offline" data-p="iphone">בלי אינטרנט</a>, ב<a href="#d-itzuv" data-p="zayit">שלושה עיצובים</a>.</p><p class="tip">לוחצים על מילים שיש תחתן קו, וההסבר נפתח בצד. כך גם הפירושים ביומי.</p></div>
+<div class="pic">
+<img data-p="sefer" data-src="img/sefer.webp" width="540" height="1122" alt="המסך הראשי: רשימת הלימודים להיום עם סימון">
+<img data-p="reader" data-src="img/reader.webp" width="540" height="1122" alt="מסך הקריאה, עם פירוש פתוח מתחת לפסוק">
+<img data-p="gemara" data-src="img/gemara.webp" width="540" height="1122" alt="דף גמרא: תוספות ורש״י פתוחים מתחת למילים שנלחצו">
+<img data-p="daf" data-src="img/daf.webp" width="540" height="1122" alt="עמוד גמרא במבנה המודפס, עם סימון של שאלה, תשובה, קושיה ותירוץ">
+<img data-p="techelet" data-src="img/techelet.webp" width="540" height="1122" alt="המסך הראשי בעיצוב תכלת">
+<img data-p="calendar" data-src="img/calendar.webp" width="540" height="1122" alt="הלוח החודשי, ומתחתיו זמני היום">
+<img data-p="personal" data-src="img/personal.webp" width="540" height="1122" alt="יצירת יומי אישי: ספר, קצב וימי לימוד">
+<img data-p="iphone" data-src="img/iphone.webp" width="540" height="1122" alt="מסך הקריאה בגרסת הדפדפן לאייפון">
+<img data-p="zayit" data-src="img/zayit.webp" width="540" height="1122" alt="המסך הראשי בעיצוב זית כהה">
+</div></div></div></div>
+</section>
+</div></div>
+
+<section class="part" id="sdarim">
+<span id="perushim"></span>
+<div class="wrap"><h2>הסדרים</h2><p class="sub">פותחים סדר, ורואים מה לומדים בו היום ואילו פירושים יש לו.</p>
+<div class="toc"><canvas class="lead2" aria-hidden="true"></canvas>
+<details class="sd" name="sd" id="seder-daf" open><summary><b>דף יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="4"></p><p>גמרא, עם הטקסט. לחיצה על מילה פותחת רש״י, תוספות ותרגום, ואפשר לפתוח כל מסכת וכל דף גם בצורת הדף.</p><details><summary>מה חסר בצורת הדף<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">לקינים ולמדות אין דף. בנדרים חסר הר״ן, ובפרק ערבי פסחים חסר הרשב״ם. להוריות ולתמיד אין תוספות. בכמה עשרות עמודים חלוקת השורות אינה לפי הדפוס, וכתוב בהם כך.</p></details><b>להורדה</b><div class="files"><a href="perushim/rashi-gemara.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על הגמרא <small>6.6 מ״ב</small></a><a href="perushim/tosafot.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תוספות <small>5.4 מ״ב</small></a><a href="perushim/tzurat-hadaf.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>צורת הדף <small>21.7 מ״ב</small></a><a href="perushim/chavruta.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תרגום הגמרא, חברותא <small>16.7 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-shnayim"><summary><b>שניים מקרא ואחד תרגום</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="0"></p><p>פרשת השבוע, עלייה בכל יום, עם הטקסט, ניקוד וטעמים.</p><b>להורדה</b><div class="files"><a href="perushim/rashi-tanach.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/siftei-chachamim.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>שפתי חכמים <small>0.6 מ״ב</small></a><a href="perushim/ramban.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רמב״ן <small>0.8 מ״ב</small></a><a href="perushim/ibn-ezra.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>אבן עזרא <small>0.4 מ״ב</small></a><a href="perushim/or-hachaim.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>אור החיים <small>1.1 מ״ב</small></a><a href="perushim/kli-yakar.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כלי יקר <small>0.7 מ״ב</small></a><a href="perushim/sforno.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ספורנו <small>0.2 מ״ב</small></a><a href="perushim/baal-haturim.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>בעל הטורים <small>0.2 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-mishna"><summary><b>משנה יומית, פרק משנה יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="5 6"></p><p>שתי משניות ליום, או פרק ליום, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/bartenura.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ברטנורא <small>1.3 מ״ב</small></a><a href="perushim/tosafot-yom-tov.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>עיקר תוספות יום טוב <small>0.8 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-halacha"><summary><b>הלכה יומית</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="10"></p><p>שלושה סעיפים בשולחן ערוך, עם הטקסט. הפירושים הם לאורח חיים.</p><b>להורדה</b><div class="files"><a href="perushim/mishna-berura.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>משנה ברורה <small>1.6 מ״ב</small></a><a href="perushim/biur-halacha.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ביאור הלכה <small>1 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-rambam"><summary><b>רמב״ם יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="7 8"></p><p>פרק אחד ליום או שלושה פרקים, עם הטקסט.</p><p class="soft">אין פירושים להורדה.</p></div></details>
+<details class="sd" name="sd" id="seder-tehillim"><summary><b>תהילים</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="2 3"></p><p>כל הספר בחודש או בשבוע, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/rashi-tanach.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/metzudat-david.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת דוד <small>1.2 מ״ב</small></a><a href="perushim/metzudat-tzion.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת ציון <small>0.4 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-nach"><summary><b>נ״ך יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="9"></p><p>פרק נביאים וכתובים ליום, עם הטקסט. ברות, באיכה ובאסתר יש רש״י בלבד.</p><b>להורדה</b><div class="files"><a href="perushim/rashi-tanach.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/metzudat-david.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת דוד <small>1.2 מ״ב</small></a><a href="perushim/metzudat-tzion.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת ציון <small>0.4 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-chok"><summary><b>חק לישראל</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="1"></p><p>לפי הפרשה והיום בשבוע, עם הטקסט.</p><p class="soft">אין פירושים להורדה.</p></div></details>
+<details class="sd" name="sd" id="seder-tanya"><summary><b>תניא יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="12"></p><p>מי״ט כסלו עד י״ח כסלו, גם לשנה מעוברת. הטקסט מנוקד.</p><p class="soft">אין פירושים להורדה.</p></div></details>
+<details class="sd" name="sd" id="seder-chofetz"><summary><b>חפץ חיים יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="11"></p><p>כמה סעיפים ליום, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/beer-mayim-chaim.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>באר מים חיים <small>0.2 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-yerushalmi"><summary><b>ירושלמי יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="13"></p><p>דף ליום לפי דפי וילנא, עם הטקסט. לחיצה על מילה פותחת פני משה, קרבן העדה ורידב״ז, ואפשר לפתוח כל מסכת וכל דף גם בצורת הדף.</p><details><summary>מה חסר בירושלמי<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">קרבן העדה הוא על סדר מועד, סדר נשים וסנהדרין, ובשבועות ובמכות רק על חלק מהפרקים. לעירובין ולתענית אין רידב״ז. בשאר המסכתות חסרים בו כמה פרקים, כי הם אינם במקור שלנו. פירוש מהר״א פולדא עוד לא נמצא כאן, כי יש ממנו רק צילומים. במקומות שבהם הנוסח שונה מנוסח הדפוס חלוקת השורות בצורת הדף משוערת, ובעמודים האלה כתוב כך.</p></details><b>להורדה</b><div class="files"><a href="perushim/penei-moshe.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>פני משה <small>4.4 מ״ב</small></a><a href="perushim/korban-haedah.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>קרבן העדה <small>2.3 מ״ב</small></a><a href="perushim/ridbaz.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רידב״ז <small>1 מ״ב</small></a><a href="perushim/tzurat-hadaf-yerushalmi.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>צורת הדף בירושלמי <small>13 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-own"><summary><b>הספר שלכם</b><i></i><span></span></summary><div class="bd"><p>יומי אישי: כל ספר או משימה, בקצב ובימים שלכם. אפשר לשתף, וכולם לומדים את אותו הלימוד.</p><p class="soft">הפירושים של כל ספר פועלים גם ביומי אישי.</p></div></details>
+<details class="how"><summary>איך מוסיפים פירושים<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<ol><li>ביומי, ב״הגדרות״ או בלחצן הספר שבמסך הלימוד, לוחצים ״הורדת פירושים״ ובוחרים. הקובץ יורד ונוסף ליומי.</li><li>אפשר גם להוריד כאן: פותחים את הקובץ שירד ובוחרים ״יומי״. אם הוא אינו נפתח, לוחצים ביומי ״הוספת קובץ שהורד״.</li></ol>
+<p class="soft">הקבצים מתאימים לגרסה 1.7.0 ומעלה, צורת הדף לגרסה 1.8.0 ומעלה, תרגום הגמרא לגרסה 1.9.0 ומעלה, והקבצים לירושלמי לגרסה 1.11.0 ומעלה (ברכב: 1.2.0).</p>
+<div class="files"><a href="perushim/all.yomi" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כל הפירושים <small>23.8 מ״ב</small></a></div><p class="soft">״כל הפירושים״ הוא קובץ אחד עם כולם, בלי צורת הדף, בלי התרגום ובלי הפירושים לירושלמי.</p></details>
+</div></div>
+</section>
+
+<section class="part" id="hatkana">
+<div class="wrap"><h2>התקנה</h2><p class="sub">בוחרים מכשיר, והשער שלו נפתח.</p>
+<div class="inst">
+<div class="gates" role="tablist" aria-label="המכשיר"><canvas aria-hidden="true"></canvas>
+<button type="button" class="gate" role="tab" aria-selected="true" aria-controls="android" data-k="android"><span class="pit"><img src="img/sefer.webp" loading="lazy" width="540" height="1122" alt=""></span><strong>אנדרואיד</strong></button>
+<button type="button" class="gate" role="tab" aria-selected="false" aria-controls="iphone" data-k="iphone"><span class="pit"><img src="img/iphone.webp" loading="lazy" width="540" height="1122" alt=""></span><strong>אייפון</strong></button>
+<button type="button" class="gate" role="tab" aria-selected="false" aria-controls="car" data-k="car"><span class="pit"><img class="wide" src="img/car-read.webp" loading="lazy" width="960" height="486" alt=""></span><strong>רכב</strong></button>
+</div>
+<div class="way">
+<article id="android"><h3>יומי לאנדרואיד</h3>
+<ol><li>מורידים את הקובץ בטלפון ופותחים אותו.</li><li>אם אנדרואיד מבקש, מאשרים התקנה מהדפדפן שממנו הורד הקובץ. לאחר ההתקנה אפשר לבטל את האישור.</li><li>בוחרים סדרים ועיר, וזהו.</li><li>לווידג׳ט: לחיצה ארוכה על מסך הבית, ״ווידג׳טים״, ״יומי״.</li></ol>
+<a class="btn" href="download/yomi.apk" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדה לאנדרואיד</a>
+<p class="soft">גרסה 1.11.0, 43 מ״ב. לאנדרואיד 8 ומעלה.</p>
+<details><summary>עדכון, ובדיקת הקובץ<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">מגרסה קודמת מורידים כאן ומתקינים מעל הקיימת. מגרסה 1.9.0 אפשר לעדכן מתוך יומי. הסימונים נשמרים.</p><p class="soft">SHA-256: <code>a86ae3718f54192da400a32ad78e57bdbbf9fba4709e0833e643bf439d4a506f</code></p></details></article>
+<article id="iphone"><h3>גרסת דפדפן אופליין לאייפון</h3>
+<p>יומי נפתח בדפדפן ומתווסף למסך הבית. אחרי הפתיחה הראשונה הוא פועל בלי אינטרנט. אין צורך בחנות או בחשבון.</p>
+<ol><li>פותחים את הדף באייפון, בספארי.</li><li>לוחצים על סמל השיתוף, ובוחרים ״הוסף למסך הבית״.</li><li>פותחים את יומי מהסמל החדש, כשיש אינטרנט. הטקסטים נשמרים בטלפון, כ-25 מ״ב.</li></ol>
+<a class="btn" href="iphone/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>פתיחת יומי לאייפון</a>
+<details><summary>מה יש בה ומה אין<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">יש בה כל הסדרים, הטקסטים, הפירושים, הלוח וזמני היום, היומי האישי והגיבוי. התזכורות מגיעות דרך היומן של האייפון. אין בה ווידג׳ט.</p><p class="soft">הסימונים נשמרים רק בטלפון, וכדאי לשמור גיבוי מדי פעם. גרסה ראשונה, ל-iOS 16.4 ומעלה.</p></details></article>
+<article id="car"><h3>יומי לרכב</h3>
+<p>כל מה שיש ביומי, במסך רחב: הלימודים של היום, השלמות, פירושים וצורת הדף. אות גדולה, לחצני דפדוף גדולים וגלילה אוטומטית. בזמן נסיעה הטקסט מוסתר, והוא חוזר כשהרכב עומד. נוסע שאינו נוהג יכול ללמוד גם בנסיעה.</p>
+<ol><li>מורידים את הקובץ ומעתיקים אותו לכונן USB. ביחידה שיש בה אינטרנט אפשר להוריד ישר אליה.</li><li>מחברים את הכונן לרכב, פותחים את הקובץ במנהל הקבצים ומאשרים את ההתקנה.</li><li>בוחרים לימודים, או טוענים קובץ גיבוי מהטלפון.</li></ol>
+<a class="btn" href="download/yomi-car.apk" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדת יומי לרכב</a>
+<p class="soft">גרסה 1.2.0, 43 מ״ב. לאנדרואיד 8 ומעלה. נבדקה בהדמיה של מסך רכב, ועדיין לא ברכב.</p>
+<details><summary>מה יש בה, ובדיקת הקובץ<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">יש בה הטקסטים של כל הסדרים, גם הירושלמי. את הפירושים, תרגום הגמרא וצורת הדף מורידים בתוך יומי, או מעתיקים בכונן USB. הסימונים ברכב נפרדים מאלה שבטלפון, ואפשר להעביר אותם בקובץ גיבוי.</p><p class="soft">מגרסה 1.0.0 מתקינים מעל הקיימת, והסימונים נשמרים. באנדרואיד 10 צריך אחר כך לכבות ולהדליק את היחידה פעם אחת, לפני ההורדה הראשונה.</p><p class="soft">SHA-256: <code>5d1207ddd83df9f81b9fa615f90369ead213d9b967d576faab270b8aeb7d4f9d</code></p></details></article>
+</div></div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+<p class="psak">האפליקציה אינה פוסקת הלכה.</p>
+<div class="ends"><button type="button" class="two" data-films><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500l10 6.500-10 6.500z"/></svg>סרטון היכרות</button><a class="two" href="guide/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>איך עושים מה</a><button type="button" class="two still" aria-pressed="false"><svg class="i a" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500v13M15 5.500v13"/></svg><svg class="i b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500l10 6.500-10 6.500z"/></svg><span>עצירת התנועה באתר</span></button></div>
+<details><summary>מקורות ורישיונות<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<p class="soft">הטקסטים והפירושים ממאגר תורת אמת, כפי שהופץ בתוכנת אורייתא, ברישיון CC BY-NC-SA 2.5. התניא: הוצאת קה״ת, מתוך ספריא, ברישיון CC BY-NC. תרגום הגמרא: ״חברותא״, מאת הרב יעקב שולביץ, ממאגר תורת אמת, ברישיון CC BY-NC-SA 2.5, בלי ההערות. כל הזכויות שמורות למחבר. התלמוד הירושלמי: מהדורת היינריך גוגנהיימר, מתוך ספריא, ברישיון CC BY, ובנדה קטע מוויקיטקסט, ברישיון CC BY-SA 4.0. פני משה, קרבן העדה והרידב״ז: מהדורת פיעטרקוב, מתוך ספריא, נחלת הכלל. לוחות לימוד מתוך hebcal ואורייתא. הגופנים ברישיון SIL OFL 1.1.</p>
+<p class="soft">מוזיקת הרקע בסרטונים: <bdi lang="en">“Felicity”, Scott Buckley</bdi>, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/deed.he" lang="en" dir="ltr">CC BY 4.0</a>. קוצרה ועובדה לסרטונים.</p>
+<p class="soft">הלימודים וזמני היום שבראש הדף הם לפי ארץ ישראל וירושלים, מתוך הקוד של יומי.</p>
+<p class="soft">הכניסות לאתר נספרות בשירות Umami, בלי עוגיות: איזה דף נפתח, מאיזו מדינה ועיר, ובאיזה סוג מכשיר ודפדפן. באפליקציה אין שום ספירה.</p></details>
+<canvas class="tam" aria-hidden="true"></canvas>
+</div></footer>
+
+<dialog aria-label="סרטונים"><div class="reel"><button type="button" data-v="promo" data-p="promo" data-t="סרטון היכרות: מה זה יומי ומה יש בה" aria-pressed="true">מה זה יומי</button><a href="guide/">איך עושים מה</a><button type="button" class="x" aria-label="סגירה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<video controls playsinline preload="none"></video></dialog>
+<script>
+// Ornament made of letters: the names of the books that are learned, set along lines, as in the old micrography.
+const Letters = (() => {
+  'use strict';
+  const list = s => s.split(' ').map(x => x.replace(/_/g, ' '));
+  const shas = list('ברכות שבת עירובין פסחים שקלים יומא סוכה ביצה ראש_השנה תענית מגילה מועד_קטן חגיגה יבמות כתובות נדרים נזיר סוטה גיטין קידושין בבא_קמא בבא_מציעא בבא_בתרא סנהדרין מכות שבועות עבודה_זרה הוריות זבחים מנחות חולין בכורות ערכין תמורה כריתות מעילה תמיד');
+  const chumash = list('בראשית שמות ויקרא במדבר דברים'), nach = list('יהושע שופטים שמואל מלכים ישעיה ירמיה יחזקאל הושע תהילים משלי איוב רות קהלת אסתר דניאל עזרא נחמיה');
+  const turim = list('אורח_חיים יורה_דעה אבן_העזר חושן_משפט'), rambam = list('מדע אהבה זמנים נשים קדושה הפלאה זרעים עבודה קרבנות טהרה נזקים קנין משפטים שופטים');
+  const all = [...shas, ...chumash, ...nach, ...turim, ...rambam.filter(x => !['נשים', 'עבודה', 'שופטים'].includes(x))];
+  const small = Math.min(2, devicePixelRatio || 1);
+
+  // The letters are drawn once on a sheet, and stamped from it. All the lines of one colour share a sheet.
+  // It is drawn by the processor and not by the graphics card: there Chrome loses parts of small letters (seen in 143).
+  const plain = { willReadFrequently: true };
+  const sheets = new Map();
+  const sheetOf = (ink, gold, k) => {
+    const id = ink + gold + k;
+    if (!sheets.has(id)) { const e = document.createElement('canvas'); e.width = e.height = k > 1 ? 2048 : 1024; sheets.set(id, { e, c: e.getContext('2d', plain), x: 0, y: 0, h: 0, at: new Map(), ink, gold, k: k * 1.25 }); }
+    return sheets.get(id);
+  };
+  const glyph = (sheet, ch, f, g) => {
+    const id = ch + f + g; let a = sheet.at.get(id);
+    if (a) return a;
+    const { c, k } = sheet, s = Math.ceil(f * 1.7 * k);
+    if (sheet.x + s + 2 > sheet.e.width) { sheet.x = 0; sheet.y += sheet.h + 2; sheet.h = 0; }
+    sheet.h = Math.max(sheet.h, s);
+    c.font = `700 ${f * k}px Sefer`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = g ? sheet.gold : sheet.ink;
+    c.fillText(ch, sheet.x + s / 2, sheet.y + s * .68); c.font = `700 ${f}px Sefer`;
+    a = { x: sheet.x, y: sheet.y, s, d: s / k, w: c.measureText(ch).width }; sheet.x += s + 2; sheet.at.set(id, a);
+    return a;
+  };
+
+  // Lines of small letters that walk along their paths
+  class Lines {
+    constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.t = []; this.rules = []; this.holes = []; }
+    size(w, h, ink, gold) {
+      const k = this.k = small; Object.assign(this, { w, h, ink, gold, t: [], rules: [], holes: [], sheet: sheetOf(ink, gold, k) });
+      this.cv.width = w * k; this.cv.height = h * k; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    }
+    // pts: [x, y] along the line; the words walk along it, v pixels a second. top: over what is left open for it
+    line(pts, f, { v = 6, from = 0, today = [], a = .62, top = false, words = all, key = null } = {}) {
+      const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const len = at[at.length - 1], n = Math.floor(len), path = new Float32Array((n + 1) * 3);
+      if (n < 4) return;
+      for (let s = 0, j = 0; s <= n; s++) {
+        while (j < at.length - 2 && at[j + 1] < s) j++;
+        const q = (s - at[j]) / (at[j + 1] - at[j] || 1), A = pts[j], B = pts[j + 1];
+        path[s * 3] = A[0] + (B[0] - A[0]) * q; path[s * 3 + 1] = A[1] + (B[1] - A[1]) * q; path[s * 3 + 2] = Math.atan2(B[1] - A[1], B[0] - A[0]) - Math.PI;
+      }
+      const run = []; let x = 0, i = from;
+      while (x < len + 160) {
+        const b = words[i++ % words.length], g = today.includes(b) ? 1 : 0;
+        for (const ch of b) { if (ch === ' ') { x += f * .3; continue; } const q = glyph(this.sheet, ch, f, g); run.push([x + q.w / 2, q, g]); x += q.w * 1.03; }
+        x += f * .62;
+      }
+      this.t.push({ path, n, run, w: x, v, a, top, key });
+    }
+    // part: how much of every line is written already. light: where it is brighter. mood: strength by the key of a line
+    draw(time, part = 1, light = null, mood = null) {
+      const { c, k } = this; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+      for (const l of this.t) {
+        const end = l.n * part, by = mood ? mood(l.key) : 1;
+        if (by < .02) continue;
+        for (const [x0, q, g] of l.run) {
+          let s = (x0 + time * l.v) % l.w; if (s < 0) s += l.w;
+          if (s >= end || s >= l.n) continue;
+          const i = (s | 0) * 3, x = l.path[i], y = l.path[i + 1], r = l.path[i + 2];
+          if (!l.top && this.holes.some(h => x > h[0] && x < h[0] + h[2] && y > h[1] && y < h[1] + h[3])) continue;
+          let a = g ? 1 : l.a, m = 1;
+          if (light) { const e = Math.exp(-((x - light.x) ** 2 + (y - light.y) ** 2) / (light.r * light.r)); a = Math.min(1, a * (.62 + e * 1.5)); m = 1 + e * .12; }
+          c.globalAlpha = Math.max(0, a * by * Math.min(1, s / 14, (l.n - s) / 14, part < 1 ? (end - s) / 90 : 1));
+          const cs = Math.cos(r) * k * m, sn = Math.sin(r) * k * m;
+          c.setTransform(cs, sn, -sn, cs, x * k, y * k); c.drawImage(this.sheet.e, q.x, q.y, q.s, q.s, -q.d / 2, -q.d * .5, q.d, q.d);
+        }
+      }
+      c.setTransform(k, 0, 0, k, 0, 0); c.strokeStyle = this.gold;
+      for (const [p, w, a, key] of this.rules) { c.globalAlpha = a * part * (mood ? mood(key) : 1); c.lineWidth = w; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+  }
+
+  // An arch on two pillars. Returns where its opening is.
+  const gate = (M, { cx, top, base, R, ry, sizes, speeds, today, words, key, wide, cap = true, over = wide ? 16 : 5, from = 0 }) => {
+    const gaps = sizes.map(s => s * 1.24), thick = gaps.reduce((a, b) => a + b, 0), sy = top + ry; let r = R, q = ry; const mids = [];
+    sizes.forEach((s, j) => {
+      r -= gaps[j] / 2; q -= gaps[j] / 2;
+      const p = []; for (let y = base; y > sy; y -= 20) p.push([cx + r, y]);
+      for (let a = 0; a <= 180; a += 1.5) { const t = a * Math.PI / 180; p.push([cx + r * Math.cos(t), sy - q * Math.sin(t)]); }
+      for (let y = sy + 20; y <= base; y += 20) p.push([cx - r, y]);
+      M.line(p, s, { v: speeds[j % speeds.length], from: from + j * 11, today, words, key, a: s > 15 ? .95 : s > 11 ? .7 : .5 });
+      mids.push([r, q]); r -= gaps[j] / 2; q -= gaps[j] / 2;
+    });
+    const arc = (rr, qq) => { const p = [[cx + rr, base]]; for (let a = 0; a <= 180; a += 1.5) { const t = a * Math.PI / 180; p.push([cx + rr * Math.cos(t), sy - qq * Math.sin(t)]); } p.push([cx - rr, base]); return p; };
+    const e = wide ? 5 : 3, f = wide ? 4 : 3;
+    M.rules.push([arc(R + e, ry + e), 1.4, .75, key], [arc(R + e + f, ry + e + f), .7, .45, key], [arc(r - e, q - e), 1.4, .75, key], [arc(r - e - f, q - e - f), .7, .45, key]);
+    if (cap) for (const side of [1, -1]) {
+      const x1 = cx + side * (R + e + over), x2 = cx + side * (r - e - over), A = Math.max(x1, x2), Z = Math.min(x1, x2), rows = wide ? [10, 13, 10] : [7, 9, 7]; let y = sy - (wide ? 24 : 16);
+      M.holes.push([Z, y - 2, A - Z, rows.reduce((a, b) => a + b * 1.36, 0) + 4]); M.rules.push([[[A, y - 2], [Z, y - 2]], 1.4, .8, key]);
+      rows.forEach((h, i) => { y += h * 1.36; M.line([[A - 2, y - h * .68], [Z + 2, y - h * .68]], h, { v: i % 2 ? 5 : -4, from: from + i * 9 + (side > 0 ? 3 : 20), today, words, key, a: .8, top: true }); });
+      M.rules.push([[[A, y + 2], [Z, y + 2]], 1.4, .8, key]);
+    }
+    return { cx, R, ry, sy, top, base, thick, inner: r - e - f, mid: mids[mids.length >> 1] };
+  };
+
+  // A border of letters around a sheet
+  const frame = (M, sizes, today, words, start = 3) => {
+    const { w, h } = M; let o = start;
+    sizes.forEach((q, j) => { o += q * .68; const a = o; M.line([[w - a, h - a], [w - a, a], [a, a], [a, h - a], [w - a, h - a]], q, { v: [4, -6, 4][j], from: j * 17, today, words, a: q === Math.max(...sizes) ? .95 : .62 }); o += q * .68; });
+    const box = (a, l, s) => M.rules.push([[[a, a], [w - a, a], [w - a, h - a], [a, h - a], [a, a]], l, s]);
+    box(1.5, 1.5, .8); box(o + 3, 1.5, .8); box(o + 6, .7, .5);
+  };
+
+  // A word whose letters are full of moving lines of small letters
+  class WordOf {
+    constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); }
+    // look: ink and gold of the small letters, fill: the body of the big ones, from the light outwards
+    set(word, w, h, { max = 999, row = 10.5, today = [], words = all, look }) {
+      const k = small; Object.assign(this, { k, w, h, look, word });
+      this.cv.width = w * k; this.cv.height = h * k; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+      const m = this.m = document.createElement('canvas'); m.width = w * k; m.height = h * k;
+      const c = m.getContext('2d', plain); c.font = '700 100px Sefer';
+      const f = Math.min(max, (w - 8) / c.measureText(word).width * 100, h * 1.12);
+      c.font = `700 ${f * k}px Sefer`; c.textAlign = 'center'; c.direction = 'rtl'; c.fillStyle = '#fff'; c.fillText(word, w * k / 2, h * k * .5 + f * k * .31);
+      const fz = row * 1.06, sh = this.sh = document.createElement('canvas'), rh = this.rh = Math.ceil(row * 1.6 * k), n = Math.ceil(h / row); sh.width = Math.ceil((w + 420) * k); sh.height = rh * n;
+      const q = sh.getContext('2d', plain); this.rows = []; let i = word.length * 7;
+      q.font = `700 ${fz * k}px Sefer`; q.direction = 'rtl'; q.textAlign = 'right'; q.textBaseline = 'alphabetic';
+      for (let r = 0; r < n; r++) {
+        let x = sh.width;
+        while (x > 0) { const b = words[i++ % words.length]; q.fillStyle = today.includes(b) ? look.gold : look.ink; q.fillText(b, x, r * rh + row * 1.02 * k); x -= q.measureText(b).width + fz * .42 * k; }
+        this.rows.push([r, r * row, (i % 5 + 3) * 1.1 * (r % 2 ? -1 : 1)]);
+      }
+    }
+    draw(time, part, light) {
+      const { c, k, look } = this, n = this.rows.length, W = this.cv.width, H = this.cv.height;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+      this.rows.forEach(([r, y, v], i) => {
+        const p = Math.max(0, Math.min(1, part * 2.2 - i / n * 1.2)); if (!p) return;
+        c.globalAlpha = p * look.tone; c.drawImage(this.sh, 0, r * this.rh, this.sh.width, this.rh, Math.round((-210 + 210 * Math.sin(time * v / 420 + i)) * k - (1 - p) * 60 * k), y * k, this.sh.width, this.rh);
+      });
+      const g = c.createRadialGradient(light.x * k, light.y * k, 0, light.x * k, light.y * k, this.w * .42 * k); look.fill.forEach((f, i) => g.addColorStop(i / 2, f));
+      c.globalCompositeOperation = 'destination-over'; c.globalAlpha = Math.min(1, part * 1.3); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(this.m, 0, 0);
+    }
+  }
+  return { Lines, WordOf, gate, frame, all, shas, chumash, nach, turim, rambam };
+})();
+
+// The home page of the site. build-page.ps1 puts it inside the page, after letters.js. Without it the page is whole and still.
+(() => {
+  'use strict';
+  const root = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wideScreen = matchMedia('(min-width:1240px)'), light = matchMedia('(prefers-color-scheme:light)');
+  root.classList.toggle('calm', calm);
+  const { Lines, WordOf } = Letters;
+
+  // ---- The day in Jerusalem
+  const keys = ['shnayim', 'chok', 'tehillim', 'tehillim', 'daf', 'mishna', 'mishna', 'rambam', 'rambam', 'nach', 'halacha', 'chofetz', 'tanya', 'yerushalmi'];
+  const names = ['שניים מקרא', 'חק לישראל', 'תהילים חודשי', 'תהילים שבועי', 'דף יומי', 'משנה יומית', 'פרק משנה', 'רמב״ם, פרק', 'רמב״ם, 3 פרקים', 'נ״ך יומי', 'הלכה יומית', 'חפץ חיים', 'תניא', 'ירושלמי'];
+  const about = ['פרשת השבוע, עלייה בכל יום, עם ניקוד וטעמים.', 'לפי הפרשה והיום בשבוע.', 'כל הספר בחודש.', 'כל הספר בשבוע.', 'עם רש״י, תוספות ותרגום, וגם בצורת הדף.', 'שתי משניות ליום, עם פירוש הרע״ב.', 'פרק ליום, עם פירוש הרע״ב.', 'פרק אחד ליום, עם הטקסט.', 'שלושה פרקים ליום.', 'פרק ליום, עם רש״י ומצודות.', 'שלושה סעיפים בשולחן ערוך, עם משנה ברורה.', 'כמה סעיפים ליום.', 'מי״ט כסלו עד י״ח כסלו, בטקסט מנוקד.', 'דף ליום, לפי דפי וילנא.'];
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const jerusalem = () => { const p = Object.fromEntries(clock.formatToParts(new Date()).map(x => [x.type, +x.value])); return { date: new Date(Date.UTC(p.year, p.month - 1, p.day)), minute: p.hour * 60 + p.minute }; };
+  const months = {};
+  const dayOf = async date => {
+    const name = date.toISOString().slice(0, 7);
+    months[name] ??= fetch(`day/${name}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+    return (await months[name])?.[date.getUTCDate() - 1] ?? null;
+  };
+  let today = jerusalem().date, shown = today, data = null, sun = [397, 1005], gold = [];
+  const hour = t => `${Math.floor(t / 60) % 24}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const learn = i => data?.o[i] || 'אין לימוד היום', whole = s => s.replace(/\S+-\S+/g, '<span class="nb">$&</span>');
+
+  // ---- Colours, as the page wears them now
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  let ink; const wear = () => {
+    const night = { ink: '#1A2A47', gold: '#9A5B00', fill: ['#FFFBEF', '#F6EACB', '#E6CF9B'], tone: .62 };
+    ink = { m: [css('--mi'), css('--mg')], e: [css('--ei'), css('--eg')], word: { ink: css('--wi'), gold: css('--wg'), fill: [css('--w1'), css('--w2'), css('--w3')], tone: +css('--wt') }, band: night };
+  };
+
+  // ---- What moves. Each has the element that must be in view, and draws itself; still: it is drawn only when something has changed
+  const movers = []; let paused = calm; try { paused ||= localStorage.still === '1'; } catch { }
+  const seen = new IntersectionObserver(l => l.forEach(x => movers.filter(m => m.el === x.target).forEach(m => { m.on = x.isIntersecting; m.dirty = true; })), { rootMargin: '40px' });
+  const mover = (el, draw, on = () => true) => { const m = { el, draw, use: on, on: false, dirty: true, born: 0 }; movers.push(m); seen.observe(el); return m; };
+  const t0 = performance.now(); let stopped = 0, stopAt = paused ? t0 : 0, last = 0, cost = 0, gap = 0, soon = 0;
+  const time = n => ((stopAt || n) - t0 - stopped) / 1000;
+  const wake = (ms = 1600) => { soon = Math.max(soon, performance.now() + ms); movers.forEach(m => { m.dirty = true; }); };
+  const tick = n => {
+    requestAnimationFrame(tick);
+    const quick = n < soon;
+    // The letters walk slowly, and 30 drawings a second are enough for them; on a weak device, fewer
+    if (document.hidden || !quick && (n - last < (cost > 14 ? 90 : cost > 7 ? 50 : 31))) return;
+    last = n; const before = performance.now(); let any = false;
+    for (const m of movers) { if (!m.on || !m.use() || paused && !quick && !m.dirty) continue; m.born ||= n; m.draw(time(n), n); m.dirty = false; any = true; }
+    if (any) cost = cost * .9 + (performance.now() - before) * .1;
+  };
+  const ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3, soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
+  // ---- The gate
+  const hero = $('.hero'), box = $('.in'), gate = new Lines($('#gate')), big = new WordOf($('#word'));
+  let G, word = 'יומי', turned = 0, on = null, lamp = null, aim = null;
+  const setWord = () => big.set(word, G.ww, G.wh, { max: G.wide ? 300 : 200, today: gold, row: G.wide ? 10.5 : 8.5, look: ink.word });
+  const build = () => {
+    const W = root.clientWidth, H0 = innerHeight, wide = wideScreen.matches, head = wide ? 0 : hero.offsetTop + $('.top').offsetHeight + 0;
+    const gw = wide ? Math.min(880, W - 540) : Math.min(560, W - 18), cx = W / 2, R = gw / 2, top = head + (wide ? Math.min(30, H0 * .033) : 8);
+    const sizes = wide ? [8, 8, 10, 13, 19, 13, 10, 8, 8] : [7, 8, 12, 8, 7], thick = sizes.reduce((a, s) => a + s * 1.24, 0), ry = wide ? Math.min(R * .66, H0 * .33) : R * .62, inner = R - thick;
+    const ww = wide ? Math.min(520, inner * 1.66) : Math.min(420, inner * 1.74), wh = wide ? 210 : 128, ty = top + ry * (wide ? .44 : .5) + thick * .5;
+    G = { wide, ww, wh }; setWord();
+    box.style.width = inner * 2 - (wide ? 60 : 22) + 'px'; let H;
+    if (wide) { H = hero.offsetHeight; box.style.top = ty + 'px'; $('.room').style.cssText = ''; }
+    else { $('.room').style.cssText = `padding:${ty - head}px 0 0`; box.style.top = ''; H = ty + box.offsetHeight + 26; $('.room').style.height = H - head + 'px'; }
+    gate.size(W, H, ...ink.m);
+    Object.assign(G, Letters.gate(gate, { cx, top, base: H, R, ry, sizes, speeds: wide ? [5, 8, 6, 9, 11, 9, 6, 8, 5] : [6, 9, 11, 9, 6], today: gold, wide }));
+  };
+  // The light stands on the arch where the hour of the day is, until a hand moves it
+  const place = () => { const t = Math.PI * Math.max(-.06, Math.min(1.06, (jerusalem().minute - sun[0]) / (sun[1] - sun[0]))); return [G.cx + G.mid[0] * Math.cos(t), G.sy - G.mid[1] * Math.sin(t)]; };
+  let spot = null, spotAt = 0;
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !G) return; const r = hero.getBoundingClientRect(); aim = e.clientY < r.bottom ? [e.clientX - r.left, e.clientY - r.top] : null; });
+  document.addEventListener('pointerleave', () => { aim = null; });
+  const gateMover = mover(hero, (t, n) => {
+    if (n - spotAt > 20000 || !spot) { spot = place(); spotAt = n; }
+    const to = aim || spot; lamp = lamp ? [lamp[0] + (to[0] - lamp[0]) * .1, lamp[1] + (to[1] - lamp[1]) * .1] : [G.cx + G.R, G.base];
+    if (paused) lamp = [...spot];
+    const p = calm ? 1 : soft((n - gateMover.born) / 2600), a = { x: lamp[0], y: lamp[1] };
+    gate.draw(t, p, { ...a, r: G.R * .42 });
+    const c = big.cv, x = box.offsetLeft - (G.wide ? box.offsetWidth / 2 : 0) + c.offsetLeft, y = (G.wide ? box.offsetTop : $('.room').offsetTop + box.offsetTop - $('.room').offsetTop) + c.offsetTop;
+    big.draw(t, calm ? 1 : ease((n - (turned || gateMover.born + 1100)) / 1400), { x: a.x - x, y: a.y - y });
+  }, () => gone < .98);
+
+  const lead = $('.lead'), base = lead.textContent, sides = $$('.side a'), show = (e, frames, o) => { if (!calm) e.animate(frames, { easing: 'ease-out', duration: 500, ...o }); };
+  const choose = i => {
+    on = i; sides.forEach(a => { const me = +a.dataset.i === on; a.classList.toggle('on', me); me ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+    word = on === null ? 'יומי' : names[on].split(',')[0]; setWord(); turned = performance.now(); wake(1700);
+    lead.innerHTML = on === null ? base : `${data ? whole(learn(on)) + '. ' : ''}${about[on]}`;
+    $('.peek').src = `img/${on === null ? 'sefer' : on === 4 ? 'daf' : 'reader'}.webp`;
+    show(lead, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }]);
+  };
+  sides.forEach(a => a.addEventListener('click', e => { e.preventDefault(); choose(on === +a.dataset.i ? null : +a.dataset.i); if (!G.wide) $('#shaar').scrollIntoView(); }));
+
+  // ---- The page behind the gate
+  const inside = $('.inside'), sheet = $('.sheet'), edge = new Lines($('.edge')), band = new WordOf($('.words .panel canvas'));
+  const border = (lines, el, words) => { const thick = G.wide && el === sheet; lines.size(el.offsetWidth, el.offsetHeight, ...ink.e); Letters.frame(lines, thick ? [8, 12, 8] : [7.5, 10], gold, words, thick ? 5 : 3); };
+  const bandOf = (w, text, words, row = 7) => { const p = w.cv.parentElement; w.set(text, p.clientWidth - 14, p.clientHeight - 10, { today: gold, row: G.wide ? row : 6, look: ink.band, words }); };
+  mover(sheet, t => { edge.draw(t); band.draw(t, 1, { x: band.w / 2, y: band.h * .4 }); }, () => gone > .1 || !walks);
+  const says = $$('.say article'), terms = $$('.words p a'), pics = $$('.pic img');
+  const say = (i, hand) => {
+    const w = terms[i], id = w.hash.slice(1);
+    terms.forEach(x => { x.classList.toggle('at', x === w); x === w ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
+    says.forEach(s => s.classList.toggle('at', s.id === id));
+    pics.forEach(p => { const me = p.dataset.p === w.dataset.p; if (me && !p.src) p.src = p.dataset.src; if (me && hand && !p.classList.contains('at')) show(p, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }]); p.classList.toggle('at', me); });
+    if (!hand) return;
+    show($('.say'), [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 600, easing: 'cubic-bezier(.6,0,.2,1)' });
+    if (!G.wide) $('.sayc').scrollIntoView({ block: 'nearest' });
+  };
+  terms.forEach((w, i) => w.addEventListener('click', e => { e.preventDefault(); say(i, true); }));
+
+  // Going in: gone is 0 before the gate and 1 behind it
+  let walks = false, gone = 0, Z = 0;
+  const walk = () => {
+    $('.top').classList.toggle('on', scrollY > 24);
+    if (!walks) { gone = scrollY > hero.offsetHeight ? 1 : 0; return; }
+    const q = gone = Math.min(1, Math.max(0, scrollY / Z)), z = soft(q), g = gate.cv.style;
+    g.transformOrigin = `${G.cx}px ${G.sy + (innerHeight - G.sy) * .35}px`; g.transform = q ? `scale(${1 + z * 2.1})` : ''; g.opacity = 1 - Math.max(0, (q - .55) / .35);
+    const o = Math.max(0, 1 - q * 3.4);
+    for (const e of [box, $('.when'), ...$$('.side')]) { e.style.opacity = o; e.style.pointerEvents = o < .4 ? 'none' : ''; }
+    inside.style.opacity = Math.min(1, Math.max(0, (q - .16) / .3)); inside.classList.toggle('live', q > .6);
+    sheet.style.transform = `translate(-50%,${28 * (1 - z) - Math.max(0, scrollY - Z)}px) scale(${.36 + .64 * z})`;
+  };
+  const pave = () => { // how long the way is, by the height of the page behind the gate
+    walks = wideScreen.matches && !calm; root.classList.toggle('walks', walks);
+    if (!walks) { for (const e of [box, $('.when'), ...$$('.side'), inside, sheet, gate.cv]) e.style.opacity = e.style.transform = e.style.pointerEvents = ''; return; }
+    Z = Math.round(innerHeight * 1.2); const h = sheet.offsetHeight, room = innerHeight - 74, more = Math.max(0, h + 24 - room);
+    root.style.setProperty('--z', Z + 'px'); root.style.setProperty('--more', more + 'px'); root.style.setProperty('--at', 74 + Math.max(0, (room - h) / 2 - 6) + 'px');
+    sheet.style.transformOrigin = `50% ${Math.min(h, room) / 2}px`;
+  };
+  // The keyboard goes through the gate too
+  inside.addEventListener('focusin', () => { if (walks && gone < .95) scrollTo(0, Z); });
+  hero.addEventListener('focusin', () => { if (walks && gone > .3) scrollTo(0, 0); });
+
+  // ---- The subjects
+  const own = ['כל ספר', 'כל קצב', 'כל יום', 'לבד', 'עם חברים'];
+  const sets = {
+    daf: Letters.shas, shnayim: Letters.chumash, halacha: Letters.turim, rambam: Letters.rambam, nach: Letters.nach, own,
+    mishna: ['ברכות', 'פאה', 'דמאי', 'כלאים', 'שביעית', 'תרומות', 'מעשרות', 'מעשר שני', 'חלה', 'ערלה', 'ביכורים', ...Letters.shas.slice(1)],
+    tehillim: ['ספר ראשון', 'ספר שני', 'ספר שלישי', 'ספר רביעי', 'ספר חמישי'], chok: ['תורה', 'נביאים', 'כתובים', 'משנה', 'גמרא', 'זוהר', 'הלכה', 'מוסר'],
+    tanya: ['ליקוטי אמרים', 'שער היחוד והאמונה', 'אגרת התשובה', 'אגרת הקודש', 'קונטרס אחרון'], chofetz: ['הלכות לשון הרע', 'הלכות רכילות'], yerushalmi: Letters.shas.slice(0, 28)
+  };
+  const toc = $('.toc'), books = $$('.sd'), rows = new Lines($('.lead2')), bookEdge = new Lines(document.createElement('canvas')), bookWord = new WordOf(document.createElement('canvas')), bookPanel = document.createElement('span');
+  bookEdge.cv.className = 'edge'; bookPanel.className = 'panel'; bookPanel.append(bookWord.cv); [bookPanel, bookEdge.cv].forEach(e => e.setAttribute('aria-hidden', 'true'));
+  const keyOf = b => b.id.slice(6), open = () => books.find(b => b.open); let near = null, glow = {}, bookAt = 0;
+  const layBook = () => {
+    if (!G) return;
+    const b = open(); toc.style.minHeight = '';
+    if (b) {
+      const d = $('.bd', b); if (bookPanel.parentElement !== d) { d.prepend(bookPanel); d.append(bookEdge.cv); }
+      border(bookEdge, d, sets[keyOf(b)]); bandOf(bookWord, $('summary b', b).textContent.replace('שניים מקרא ואחד תרגום', 'שניים מקרא').replace('משנה יומית, פרק משנה יומי', 'משנה יומית'), sets[keyOf(b)]);
+      if (wideScreen.matches) toc.style.minHeight = d.offsetHeight + 'px';
+    }
+    const all = toc.getBoundingClientRect(); rows.size(all.width, toc.offsetHeight, ...ink.m);
+    if (G.wide) books.forEach(k => {
+      const r = $('summary i', k).getBoundingClientRect(), y = r.top - all.top + $('summary b', k).offsetHeight * .02 + 1;
+      rows.line([[r.right - all.left - 2, y], [r.left - all.left + 2, y]], 9, { v: 5, words: sets[keyOf(k)], today: gold, key: k.id, a: .8 });
+    });
+    wake(300);
+  };
+  mover(toc, (t, n) => {
+    rows.draw(t, calm ? 1 : soft((n - rowsMover.born) / 1500), null, k => { const to = near === k ? 1 : open()?.id === k ? .95 : .5; return glow[k] = paused ? to : (glow[k] ?? to) + (to - (glow[k] ?? to)) * .15; });
+    if (open()) { bookEdge.draw(t); bookWord.draw(t, calm ? 1 : ease((n - (bookAt || rowsMover.born)) / 1200), { x: bookWord.w / 2, y: bookWord.h * .4 }); }
+  });
+  const rowsMover = movers[movers.length - 1];
+  books.forEach(b => {
+    const s = $('summary', b);
+    s.addEventListener('click', e => { if (b.open && wideScreen.matches) e.preventDefault(); });
+    b.addEventListener('toggle', () => {
+      if (b.open) books.forEach(o => { if (o !== b) o.open = false; }); // also where the browser does not do it by itself
+      if (!b.open && wideScreen.matches && !open()) return;
+      bookAt = performance.now(); layBook(); if (b.open) { wake(1400); show($('.bd', b), [{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+    });
+    s.addEventListener('pointerenter', () => { near = b.id; wake(500); }); s.addEventListener('pointerleave', () => { near = null; wake(500); });
+  });
+  const pull = (key, scroll) => {
+    const b = $('#seder-' + CSS.escape(key)); if (!b) return false;
+    if (!b.open) { b.open = true; }
+    if (scroll) (wideScreen.matches ? $('#sdarim') : b).scrollIntoView();
+    return true;
+  };
+
+  // ---- The three gates
+  const gates = $$('.gate'), ways = $$('.way article'), doors = new Lines($('.gates>canvas')), wayEdge = new Lines(document.createElement('canvas')); wayEdge.cv.className = 'edge'; wayEdge.cv.setAttribute('aria-hidden', 'true');
+  const lit = {}; let device = 'android';
+  const layGates = () => {
+    const a = ways.find(w => w.classList.contains('at')); a.append(wayEdge.cv); border(wayEdge, a, Letters.all);
+    const all = $('.gates').getBoundingClientRect(), wide = G.wide || all.width > 560; doors.size(all.width, $('.gates').offsetHeight, ...ink.m);
+    gates.forEach((g, i) => {
+      const p = $('.pit', g), r = p.getBoundingClientRect(), R = r.width / 2 - (wide ? 16 : 7), x = r.left - all.left + r.width / 2, y = r.top - all.top;
+      const o = Letters.gate(doors, { cx: x, top: y + 10, base: y + r.height, R, ry: R * .72, sizes: wide ? [8, 12, 8] : [6, 9], speeds: [6, 9, 6], today: gold, key: g.dataset.k, wide, from: i * 13, cap: wide, over: 9 });
+      $('img', g).style.width = o.inner * 2 - (wide ? 16 : 8) + 'px';
+      // The picture stays inside the opening
+      p.style.clipPath = `path('M${r.width / 2 - o.inner} ${r.height}V${o.sy - y}A${o.inner} ${o.ry - o.thick - (wide ? 9 : 6)} 0 0 1 ${r.width / 2 + o.inner} ${o.sy - y}V${r.height}Z')`;
+    });
+    wake(300);
+  };
+  mover($('.inst'), t => {
+    doors.draw(t, 1, null, k => { const to = k === device ? 1.25 : .5; return Math.min(1, lit[k] = paused ? to : (lit[k] ?? .3) + (to - (lit[k] ?? .3)) * .1); }); wayEdge.draw(t);
+  });
+  const enter = (key, scroll) => {
+    device = key; gates.forEach(g => { const me = g.dataset.k === key; g.setAttribute('aria-selected', me); g.tabIndex = me ? 0 : -1; });
+    ways.forEach(w => w.classList.toggle('at', w.id === key));
+    if (G) { layGates(); wake(1200); show($('#' + key), [{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+    if (scroll) $('#hatkana').scrollIntoView();
+  };
+  gates.forEach((b, i) => {
+    b.addEventListener('click', () => { enter(b.dataset.k); const d = $('.way').getBoundingClientRect().top - innerHeight * .6; if (d > 0) scrollBy({ top: d, behavior: calm ? 'auto' : 'smooth' }); });
+    b.addEventListener('keydown', e => { const by = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (by) { const n = gates[(i + by + 3) % 3]; enter(n.dataset.k); n.focus(); e.preventDefault(); } });
+  });
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  if (apple) { const a = $('.act'), [x, y] = a.children; a.insertBefore(y, x); y.className = 'btn'; x.className = 'two'; }
+
+  // ---- The end of the book
+  const tam = new Lines($('.tam'));
+  const layEnd = () => {
+    const w = Math.min(560, $('.end .wrap').clientWidth - 36), n = 7; tam.size(w, n * 17 + 10, ...ink.m);
+    for (let i = 0; i < n; i++) { const half = w / 2 * (1 - i / n) ** 1.15, y = 12 + i * 17; tam.line([[w / 2 + half, y], [w / 2 - half, y]], 10 - i * .4, { v: i % 2 ? 5 : -5, from: i * 9, today: gold, a: .75 }); }
+  };
+  mover(tam.cv, t => tam.draw(t));
+
+  // ---- Another day
+  const date = $('.when b'), steps = $$('.when [data-step]');
+  const fill = () => {
+    const now = +shown === +today; if (data) { date.textContent = `${data.w}, ${data.h}`; $('.date').textContent = date.textContent; }
+    steps.forEach(b => { b.hidden = !data; }); $('.when .back').hidden = now || !data;
+    const text = i => data ? whole(learn(i)) : ''; sides.forEach(a => { $('span', a).innerHTML = text(+a.dataset.i); });
+    books.forEach(b => { const t = $('.today', b); if (!t) { $('summary span', b).textContent = 'בקצב ובימים שלכם'; return; }
+      const list = t.dataset.i.split(' '); $('summary span', b).innerHTML = text(+list[0]);
+      t.textContent = !data ? '' : `${now ? 'היום' : data.w}${list.length > 1 ? ':\n' + list.map(i => `${names[i]}: ${learn(i)}`).join('\n') : ': ' + learn(list[0])}`; });
+    if (data) { const z = data.z, pick = [['הנץ', 'הנץ'], ['סוף זמן קריאת שמע, גר', 'קריאת שמע, גר״א'], ['חצות', 'חצות'], ['פלג', 'פלג המנחה'], ['שקיעה', 'שקיעה'], ['צאת הכוכבים', 'צאת הכוכבים']];
+      $('.zm').hidden = false; $('.zm').innerHTML = '<h3>זמני היום בירושלים</h3>' + pick.map(([a, b]) => [b, z.find(x => x[0].startsWith(a))]).filter(x => x[1]?.[1] > 0).map(([b, x]) => `<div><span>${b}</span><span>${hour(x[1])}</span></div>`).join('');
+    }
+    gold = data ? Letters.all.filter(b => data.o.some(o => o?.includes(b))) : [];
+  };
+  let busy = false;
+  const step = async by => {
+    if (busy) return; busy = true; const next = new Date(+shown + by * 864e5), d = await dayOf(next); busy = false; if (!d) return;
+    data = d; shown = next; today = jerusalem().date; fill(); choose(on); arrange(); wake(1700);
+    sides.forEach((a, i) => show($('span', a), [{ opacity: 0, transform: `translateX(${by > 0 ? -14 : 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i % 7 * 35, fill: 'backwards' }));
+  };
+  steps.forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
+  $('.when .back').addEventListener('click', () => step(Math.round((today - shown) / 864e5)));
+
+  // ---- Links to a place inside
+  const byHash = scroll => {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { }
+    if (h.startsWith('seder-')) return pull(h.slice(6), scroll);
+    if (h === 'perushim') return pull('shnayim', scroll);
+    if (['android', 'iphone', 'car'].includes(h)) { enter(h, scroll); return true; }
+    if (h === 'daf' && walks) { if (scroll) scrollTo(0, Z); return true; }
+    if (h === 'shaar') { if (scroll) scrollTo(0, 0); return true; }
+    return false;
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+    const was = location.hash; history.pushState(null, '', a.hash);
+    if (byHash(true)) e.preventDefault(); else history.replaceState(null, '', was || location.pathname + location.search);
+  });
+  addEventListener('hashchange', () => byHash(true));
+
+  // ---- Stillness
+  const still = $('.still'), tell = () => { still.setAttribute('aria-pressed', paused); $('span', still).textContent = paused ? 'הפעלת התנועה באתר' : 'עצירת התנועה באתר'; };
+  still.addEventListener('click', () => { const n = performance.now(); paused = !paused; if (paused) stopAt = n; else { stopped += n - stopAt; stopAt = 0; } try { localStorage.still = paused ? '1' : ''; } catch { } tell(); wake(100); }); tell();
+
+  // ---- The films
+  const films = $('dialog'), film = $('video', films);
+  const reel = b => { $$('.reel [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); film.poster = `video/${b.dataset.p}.webp`; film.src = `video/${b.dataset.v}.mp4`; film.setAttribute('aria-label', b.dataset.t); film.play().catch(() => { }); };
+  $$('[data-films]').forEach(b => b.addEventListener('click', () => { films.showModal(); reel($('.reel [data-v]')); }));
+  $$('.reel [data-v]').forEach(b => b.addEventListener('click', () => reel(b)));
+  films.addEventListener('click', e => { if (e.target === films || e.target.closest('.x')) films.close(); });
+  films.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); });
+
+  // ---- Begin
+  const arrange = () => { build(); border(edge, sheet); bandOf(band, 'יומי'); layBook(); layGates(); layEnd(); pave(); walk(); wake(200); };
+  const start = async () => {
+    wear(); enter(apple ? 'iphone' : 'android'); say(4);
+    const [d] = await Promise.all([dayOf(today), document.fonts?.load('700 20px Sefer', 'יומי').catch(() => { })]); await document.fonts?.ready;
+    data = d; if (d) { const at = n => d.z.find(z => z[0].startsWith(n))?.[1]; sun = [at('הנץ') || sun[0], at('שקיעה') || sun[1]]; }
+    byHash(false); fill(); arrange(); wake(4200); requestAnimationFrame(tick);
+    addEventListener('scroll', walk, { passive: true });
+    if (location.hash && !byHash(true)) { try { $(location.hash)?.scrollIntoView(); } catch { } }
+    // The browser goes by itself to the place in the link once the pictures are here, and not to the head of its part
+    if (location.hash && document.readyState !== 'complete') {
+      let moved = false; ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { moved = true; }, { once: true, passive: true }));
+      addEventListener('load', () => setTimeout(() => { if (!moved) byHash(true); }, 60), { once: true });
+    }
+    let size = [innerWidth, innerHeight], later;
+    // On a phone the height changes with every scroll, when the strip of the address hides
+    addEventListener('resize', () => { if (innerWidth === size[0] && !wideScreen.matches) return; clearTimeout(later); later = setTimeout(() => { size = [innerWidth, innerHeight]; arrange(); }, 140); });
+    light.addEventListener('change', () => { wear(); arrange(); wake(300); });
+    $$('.bd details,.way details,.how').forEach(x => x.addEventListener('toggle', () => { layBook(); layGates(); }));
+    $$('.pic img').forEach(p => p.addEventListener('load', () => { const h = sheet.offsetHeight; if (h !== edge.h) { border(edge, sheet); pave(); walk(); } }));
+  };
+  start();
+})();
+
+</script>
+</body>
+</html>

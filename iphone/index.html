@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>יומי: גרסת דפדפן אופליין לאייפון</title>
+    <base href="./">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- Only this site itself: the page cannot send anything anywhere else. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none'">
+    <meta name="description" content="סדרי הלימוד היומיים באייפון, גם בלי אינטרנט. מוסיפים למסך הבית ולומדים.">
+    <meta name="theme-color" content="#FAF6EC">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="יומי">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/192.png">
+    <link rel="apple-touch-icon" href="icons/180.png">
+    <link rel="stylesheet" href="yomi.css">
+    <script type="importmap">{
+  "imports": {
+    "./_framework/dotnet.js": "./_framework/dotnet.d55kt8jb84.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.816pn5h37b.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.er77secmon.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/dotnet.d55kt8jb84.js": "sha256-71sCYcQu4paN+gbghfqtJnfJDcaSSKTseJdrUFojBAU=",
+    "./_framework/dotnet.js": "sha256-71sCYcQu4paN+gbghfqtJnfJDcaSSKTseJdrUFojBAU=",
+    "./_framework/dotnet.native.816pn5h37b.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
+    "./_framework/dotnet.native.js": "sha256-zGXiJ+npZsYxD0d1nYlvAtdFWhib8BblrcthbR6YiSk=",
+    "./_framework/dotnet.runtime.er77secmon.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0=",
+    "./_framework/dotnet.runtime.js": "sha256-9gh2lBvX2GO80YcJjiqlkvTqf7geSLspIBdC3d43do0="
+  }
+}</script>
+</head>
+<body>
+    <main id="guide" hidden>
+        <img src="icons/180.png" alt="" width="88" height="88">
+        <h1>יומי באייפון</h1>
+        <p class="sub">גרסת דפדפן אופליין לאייפון</p>
+        <p>מוסיפים את יומי למסך הבית, ומשם הוא נפתח כמו אפליקציה ופועל גם בלי אינטרנט.</p>
+        <ol>
+            <li>פותחים את הדף הזה בספארי.</li>
+            <li>לוחצים על סמל השיתוף
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" /></svg><span>.</span>
+                אם הוא לא מופיע, לוחצים קודם על שלוש הנקודות.</li>
+            <li>גוללים ובוחרים <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.</li>
+            <li>פותחים את יומי מהסמל החדש. <b>בפעם הראשונה צריך אינטרנט</b>, עד שהטקסטים נשמרים בטלפון.</li>
+        </ol>
+        <p class="sub">דרושה מערכת iOS 16.4 ומעלה.</p>
+        <button id="here" class="quiet">להמשיך כאן בלי להתקין</button>
+        <p class="sub">בלי התקנה, הסימונים עלולים להימחק אחרי שבוע שלא פתחתם את יומי.</p>
+    </main>
+    <div id="app"><div class="splash"><img src="icons/180.png" alt="" width="96" height="96"><p>יומי נפתח</p></div></div>
+    <div id="failed" class="splash" hidden>
+        <img src="icons/180.png" alt="" width="96" height="96">
+        <p>יומי לא הצליח להיפתח. בפעם הראשונה צריך חיבור טוב לאינטרנט.</p>
+        <button type="button" onclick="location.reload()">לנסות שוב</button>
+    </div>
+    <div id="blazor-error-ui" hidden><p>משהו השתבש. פותחים שוב וממשיכים.</p><a href="." class="reload">פתיחה מחדש</a></div>
+    <noscript>צריך להפעיל JavaScript בדפדפן כדי לפתוח את יומי.</noscript>
+    <script src="service-worker-assets.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script src="yomi.js"></script>
+</body>
+</html>

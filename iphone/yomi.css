@@ -1,0 +1,197 @@
+@font-face { font-family: Ui; src: url(fonts/ToremezUIHumanist-Regular.ttf); font-display: swap; }
+@font-face { font-family: UiBold; src: url(fonts/ToremezUIHumanist-Bold.ttf); font-display: swap; }
+@font-face { font-family: Torah; src: url(fonts/AvihailQuill-Regular.ttf); font-display: swap; }
+@font-face { font-family: TorahTagin; src: url(fonts/AvihailQuillTagin-Regular.ttf); font-display: swap; }
+@font-face { font-family: RashiScript; src: url(fonts/NotoRashiHebrew.ttf); font-display: swap; }
+@font-face { font-family: Notes; src: url(fonts/YomiNotes.ttf); font-display: swap; }
+@font-face { font-family: Icons; src: url(fonts/YomiIcons.ttf); font-display: block; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #FAF6EC; font: 16px/1.35 Ui, sans-serif; -webkit-text-size-adjust: 100%; }
+#app { height: 100%; }
+h1, h2, p, dl, dd { margin: 0; font-weight: normal; }
+button, input, select, textarea { font: inherit; color: inherit; touch-action: manipulation; }
+button { border: 0; padding: 0; background: none; text-align: start; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--Highlight); outline-offset: 2px; }
+
+.app { position: relative; display: flex; flex-direction: column; height: 100%; max-width: 760px; margin: 0 auto; background: var(--Background); color: var(--Text); }
+.tab { position: relative; flex: 1; min-height: 0; }
+.layer { position: absolute; inset: 0; background: var(--Background); }
+.layer.over { z-index: 2; }
+/* It stays on the page, so its place in the list is not lost. */
+.layer.under { visibility: hidden; }
+.page { display: flex; flex-direction: column; height: 100%; padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); padding-top: env(safe-area-inset-top); background: var(--Background); color: var(--Text); }
+.page.daf { padding: 0; }
+.page.daf iframe { flex: 1; width: 100%; border: 0; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-anchor: none; margin: 0 -18px; padding: 0 18px 24px; }
+.first { padding-top: 14px; }
+.foot { padding: 10px 0 12px; }
+.over .foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+.bar { display: flex; align-items: center; gap: 4px; min-height: 56px; margin: 0 -8px; }
+.bar h1 { font: 20px/1.3 UiBold; padding: 0 8px; }
+.bar .grow .sub { padding: 0 8px; }
+.tabs { display: flex; background: var(--Card); padding: 4px 4px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid var(--Line); }
+.tabs button { flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--Muted); }
+.tabs .icon { font-size: 24px; }
+.tabs .on { color: var(--Accent); font-family: UiBold; }
+
+.icon { font: normal 22px/1 Icons; font-style: normal; flex: none; }
+.title { font: 24px/1.3 UiBold; }
+.section { display: block; font: 17px/1.35 UiBold; color: var(--Highlight); margin: 18px 0 4px; }
+.rowtitle { display: block; font: 17px/1.35 UiBold; }
+.sub { display: block; font-size: 15px; color: var(--Muted); }
+.small, small.sub { font-size: 14px; }
+.muted { color: var(--Muted); font-size: 18px; }
+.pre { white-space: pre-line; }
+.gap { margin-top: 16px; }
+.grow { flex: 1; min-width: 0; }
+.across { display: flex; align-items: center; gap: 12px; }
+.across.top { align-items: flex-start; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.foot.stack { gap: 8px; }
+.stack > *, .pair > *, .segments > *, .weekdays > *, .days > * { flex-shrink: 0; }
+.pair { display: flex; gap: 8px; }
+.pair > * { flex: 1 1 0; min-width: 0; }
+.pair > .fit { flex: none; }
+.card { background: var(--Card); border-radius: 14px; padding: 12px 16px; }
+.notice { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 6px 14px 6px 4px; margin: 4px 0 10px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 16px; border-radius: 14px; background: var(--Accent); color: var(--OnAccent); font: 17px/1.2 UiBold; text-align: center; }
+.btn .icon { font-size: 20px; }
+.btn.quiet { min-height: 48px; padding: 6px 14px; background: transparent; color: var(--Text); border: 1.5px solid var(--Line); font-size: 16px; }
+.btn.flat { border: 0; }
+.btn.wide { display: flex; width: 100%; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled), .iconbtn:active, .option:active { opacity: .7; }
+.iconbtn { flex: none; width: 48px; height: 48px; display: grid; place-items: center; color: var(--Muted); border-radius: 12px; }
+.iconbtn .icon { font-size: 24px; }
+.iconbtn.narrow { width: 44px; }
+.iconbtn.away { visibility: hidden; }
+.days { display: flex; gap: 6px; padding: 8px 0; }
+.days .btn { flex: 1; font-size: 15px; padding: 6px 4px; gap: 5px; }
+.days .btn.fit { flex: none; padding: 6px 12px; }
+
+.row { display: flex; align-items: center; width: 100%; gap: 6px; padding: calc(var(--row) + 6px) 0; }
+.lines .row { border-bottom: 1px solid var(--Line); }
+.cards .row { background: var(--Card); border-radius: 14px; padding-inline: 6px 12px; margin-bottom: 8px; }
+.cards .row > .grow:first-child, .cards .row > .open:first-child { padding-inline-start: 8px; }
+.row .open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.checkbtn { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.check { width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid var(--Muted); border-radius: var(--check); }
+.check.on { background: var(--Accent); border-color: var(--Accent); color: var(--OnAccent); }
+.check .icon { font-size: 17px; }
+
+.head { padding-bottom: 10px; }
+.progress { margin-top: 8px; }
+progress { flex: 1; height: 5px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--Line); }
+progress::-webkit-progress-bar { background: var(--Line); }
+progress::-webkit-progress-value { background: var(--Accent); }
+progress::-moz-progress-bar { background: var(--Accent); }
+.timesbox { max-height: 42vh; overflow-y: auto; margin: 6px 0; border-radius: 14px; }
+.sub + .card, .pre + .card { margin-top: 12px; }
+.times dl { margin: 7px 0; }
+.times dl div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.times dd { font-family: UiBold; }
+.empty { min-height: 60%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; text-align: center; font-size: 18px; }
+.empty .icon { font-size: 52px; color: var(--Muted); }
+.empty .btn .icon { font-size: 20px; color: inherit; }
+.group { margin: 20px 0 8px; }
+
+.month .title { text-align: center; font-size: 22px; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; text-align: center; }
+.day { min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid transparent; }
+.day b { font: 17px/1.25 UiBold; }
+.day small { font-size: 11px; color: var(--Muted); }
+.day.today b { color: var(--Highlight); text-decoration: underline; }
+.day.future b { color: var(--Muted); }
+.day.part { border-color: var(--Accent); }
+.day.full { background: var(--Accent); }
+.day.full b, .day.full small { color: var(--OnAccent); }
+.legend { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.mark { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--Accent); }
+.mark.full { background: var(--Accent); }
+.mark.part { margin-inline-start: 16px; }
+
+.segments { display: flex; gap: 6px; margin: 6px 0; }
+.segments .option { flex: 1 1 0; min-width: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.option { min-height: 48px; padding: 6px 4px; border-radius: 14px; border: 1.5px solid var(--Line); background: var(--Card); font: 15px/1.2 UiBold; text-align: center; }
+.choices .option { padding: 4px 14px; }
+.option.on { background: var(--Accent); color: var(--OnAccent); border-color: var(--Accent); }
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.weekdays .option:not(.on) { color: var(--Muted); }
+.switchrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 4px 0; }
+.switchrow:disabled { opacity: .45; }
+.switch { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: var(--Line); transition: background .15s; }
+.switch::after { content: ""; position: absolute; inset-block-start: 4px; inset-inline-start: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--Muted); transition: inset-inline-start .15s; }
+.switch.on { background: var(--Accent); }
+.switch.on::after { inset-inline-start: 24px; background: var(--OnAccent); }
+.line48 { min-height: 50px; }
+.turn { flex: none; display: grid; place-items: center; min-height: 48px; }
+a.btn { text-decoration: none; }
+.field { display: block; }
+input:not([type=range]), select, textarea { width: 100%; min-height: 48px; padding: 6px 12px; font-size: 17px; border: 1.5px solid var(--Line); border-radius: 12px; background: var(--Card); }
+textarea { resize: vertical; }
+select { appearance: none; -webkit-appearance: none; padding-inline-end: 34px; text-overflow: ellipsis;
+    background: var(--Card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8372' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 10px center / 18px; }
+select.fit, input.fit { width: auto; flex: none; }
+::placeholder { color: var(--Muted); opacity: 1; }
+.slider { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.slider input { flex: 1; min-width: 0; height: 34px; accent-color: var(--Accent); }
+
+.find { display: flex; align-items: center; gap: 8px; flex: none; min-height: 50px; margin-top: 8px; padding-inline-start: 14px; border: 1.5px solid var(--Line); border-radius: 14px; background: var(--Card); }
+.find:focus-within { outline: 3px solid var(--Highlight); outline-offset: 2px; }
+.find > .icon { color: var(--Muted); }
+.find input { flex: 1; min-width: 0; padding: 6px 0; border: 0; background: none; outline: none; appearance: none; -webkit-appearance: none; }
+.find input::-webkit-search-cancel-button { display: none; }
+.find .iconbtn .icon { font-size: 18px; }
+.said { outline: none; }
+.said:not(:empty) { margin: 10px 0 2px; }
+.row.subject { display: block; }
+.subject .open { width: 100%; gap: 10px; }
+.subject .open .icon { font-size: 18px; color: var(--Muted); }
+.steps { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 8px; }
+.cards .steps { padding-inline: 8px 0; }
+.steps ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 22px 1fr; counter-increment: step; }
+.steps li::before { content: counter(step); font-family: UiBold; color: var(--Highlight); }
+.center { text-align: center; }
+
+.reader .bar h1 { font-size: 20px; }
+.panel { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 10px; flex: none; }
+.panel > p { margin: 8px 0 2px; }
+.line { white-space: pre-line; overflow-wrap: break-word; cursor: pointer; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
+.line.comment { background: var(--Card); padding: 8px 12px; }
+.line.told { background: var(--Told); }
+/* The letter that refers to a comment is drawn and is not a part of the text: it is not copied, not read aloud, and not counted. Its sides are wider for the finger than for the eye. */
+.ref { position: relative; line-height: 0; }
+.ref::before { content: ""; position: absolute; inset: -.6em -.3em -.4em; }
+.ref::after { content: attr(data-letter); }
+.busy { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; }
+.spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--Line); border-top-color: var(--Accent); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.about p { margin: 6px 0; }
+.about .address { display: flex; align-items: center; gap: 4px; margin: 0; }
+.license { overflow-wrap: anywhere; }
+
+.shade { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .45); }
+.dialog { width: 100%; max-width: 400px; max-height: 80%; overflow-y: auto; background: var(--Background); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.dialog h2 { font: 20px/1.3 UiBold; }
+.dialog p { white-space: pre-line; }
+
+/* Before the app itself is open: the first words, and how to put it on the home screen. */
+.splash { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; color: #8a8372; }
+.splash img, #guide > img { border-radius: 22%; }
+#guide { position: fixed; inset: 0; overflow-y: auto; padding: calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; background: #FAF6EC; color: #22252B; --Line: #E6DECB; --Muted: #6B6658; font-size: 17px; }
+#guide h1 { font: 28px/1.3 UiBold; margin-top: 12px; }
+#guide p { margin: 8px 0; }
+#guide ol { padding-inline-start: 24px; margin: 18px 0; }
+#guide li { margin: 12px 0; line-height: 1.5; }
+#guide svg { vertical-align: -5px; }
+#guide b { font-family: UiBold; font-weight: normal; }
+#here, #failed button { margin-top: 16px; min-height: 48px; padding: 6px 18px; border: 1.5px solid var(--Line, currentColor); border-radius: 14px; font-family: UiBold; text-align: center; }
+#blazor-error-ui { position: fixed; inset: auto 0 0; z-index: 20; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); background: #7a1f1f; color: #fff; }
+#blazor-error-ui a { color: #fff; font-family: UiBold; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

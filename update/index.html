@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>התקנה ועדכון של יומי</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Ui;src:url(../fonts/ToremezUIHumanist-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Ui;src:url(../fonts/ToremezUIHumanist-Bold.ttf);font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:#FAF6EC;--card:#FFF;--tx:#22252B;--mu:#6B6658;--ac:#1F3350;--on:#FFF;--hi:#946108;--ln:#E6DECB}
+@media(prefers-color-scheme:dark){:root{--bg:#14181F;--card:#1E242E;--tx:#F1ECDF;--mu:#A9A392;--ac:#E0B75E;--on:#1B1605;--hi:#E0B75E;--ln:#2E3643}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 18px/1.6 Ui,"Segoe UI",Arial,sans-serif}
+main,footer{max-width:1040px;margin:auto;padding:0 22px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:54px}h2{font-size:30px;margin-bottom:18px}h3{font-size:19px}
+p{margin:0;max-width:62ch}section{padding:44px 0;border-top:1px solid var(--ln)}
+.hero{display:grid;grid-template-columns:1fr 290px;gap:56px;align-items:center;padding:56px 0;border:0}
+.hero svg.logo,.hero img.logo{width:92px;height:92px;display:block;margin-bottom:20px}
+.lead{font-size:22px;margin:12px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ac);color:var(--on);font-weight:700;font-size:19px;text-decoration:none;padding:14px 26px;border-radius:14px}
+.btn svg{width:22px;height:22px}.also{margin-top:16px;font-weight:700;font-size:19px}.small{color:var(--mu);font-size:16px;margin-top:12px}
+.shot{width:100%;height:auto;display:block;border:1px solid var(--ln);border-radius:24px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.pair{display:grid;grid-template-columns:2fr 1.15fr;gap:36px}.shots.two{grid-template-columns:repeat(2,1fr)}.how{align-self:center}.how h3{font-size:22px;margin-bottom:12px}figure{margin:0}figcaption{margin-top:10px;color:var(--mu)}
+figcaption b{color:var(--tx)}
+table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:10px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-weight:700}td{color:var(--mu)}td:last-child{width:56%}td:first-child{padding-inline-end:16px}
+.y{color:var(--tx)}
+dl{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 44px;margin:0}dt{font-weight:700;font-size:19px}dd{margin:2px 0 0;color:var(--mu)}
+ol{margin:0;padding-inline-start:26px}li{margin-bottom:10px;max-width:62ch}li::marker{color:var(--hi);font-weight:700}
+code{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;font-size:14px}
+a{color:var(--ac)}a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+footer{padding-bottom:50px;color:var(--mu);font-size:16px}footer p+p{margin-top:8px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:34px;padding-top:34px}.hero>div:last-child{max-width:250px;margin:auto}h1{font-size:44px}
+.shots{grid-template-columns:repeat(3,68%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.pair{grid-template-columns:minmax(0,1fr)}.shots.two{grid-template-columns:repeat(2,68%)}figure{scroll-snap-align:start}dl{grid-template-columns:1fr}}
+.vid{display:grid;grid-template-columns:1fr 340px;gap:56px;align-items:center}.vid video{width:100%;height:auto;aspect-ratio:9/16;display:block;border:1px solid var(--ln);border-radius:24px;background:#FAF6EC}
+@media(max-width:760px){.vid{grid-template-columns:1fr;gap:22px}.vid video{max-width:340px;margin:auto}}
+.per{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:start}.per td:last-child{width:34%}
+@media(max-width:760px){.per{grid-template-columns:minmax(0,1fr);gap:28px}.per figure{max-width:300px;margin:auto}}
+main{max-width:560px;padding-top:40px;padding-bottom:40px}h1{font-size:34px}.logo{width:72px;height:72px;margin-bottom:16px}.lead{font-size:20px;margin:10px 0 24px}ol{margin:26px 0}h2.gap{font-size:22px;margin:36px 0 10px}button.btn{border:0;font-family:inherit;cursor:pointer}#copied,#byhand,#cut{margin-top:14px}.quiet{background:none;color:var(--ac);border:2px solid var(--ln)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="../img/icon.svg" alt="">
+<h1 id="head">צריך להתקין או לעדכן את יומי</h1>
+<div id="phone" hidden>
+<p class="lead" id="why">האפליקציה עוד לא מותקנת בטלפון, או שהגרסה אינה מכירה קישורי הצטרפות.</p>
+<p class="lead" id="which" role="status" hidden></p>
+<ul id="news" hidden></ul>
+<div id="get">
+<a class="btn" href="../download/yomi.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500v11M7.500 10.200l4.500 4.500 4.500-4.500M4 15.500V20h16v-4.500"/></svg>הורדת הגרסה החדשה</a>
+<ol>
+<li>כשההורדה מסתיימת, פותחים את הקובץ ומאשרים את ההתקנה.</li>
+<li>מתקינים מעל הגרסה הקיימת, בלי להסיר אותה. הסדרים והסימונים נשמרים.</li>
+<li id="back">חוזרים לכאן ולוחצים על הכפתור.</li>
+</ol>
+</div>
+<a class="btn quiet" id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>התקנתי, הצטרפות ביומי</a>
+</div>
+<div id="iphone" hidden><p class="lead">לאייפון יש גרסה משלו, שנפתחת בדפדפן.</p><a class="btn" href="../iphone/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>גרסת דפדפן אופליין לאייפון</a></div>
+<p class="lead" id="other" hidden>יומי מיועד לטלפון. פותחים את הקישור הזה בטלפון.</p>
+<noscript><p class="lead"><a href="../download/yomi.apk">הורדת יומי</a></p></noscript>
+</main>
+<script>
+(function(){
+  var show=function(id){document.getElementById(id).hidden=false};
+  var code=(location.hash.match(/YOMI\d+-[A-Za-z0-9+\/%]+/)||[])[0];
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){
+    show('iphone');
+    var copy=document.getElementById('copy');if(!copy)return;
+    if(!code){copy.hidden=true;show('cut');return}
+    // The app on the home screen keeps its marks apart from Safari, and a link always opens in Safari. So the invitation is copied, and pasted there.
+    copy.onclick=function(){navigator.clipboard.writeText(decodeURIComponent(code)).then(function(){show('copied')},function(){show('byhand')})};
+    return
+  }
+  if(!/Android/i.test(navigator.userAgent)){show('other');return}
+  show('phone');
+  if(!code){var o=document.getElementById('open');if(o)o.hidden=true;var n=document.getElementById('nocode');if(n)n.hidden=false;return}
+  code=encodeURIComponent(decodeURIComponent(code));
+  document.getElementById('open').href='intent://join/'+code+'#Intent;scheme=limudyomi;package=app.limudyomi;S.browser_fallback_url='
+    +encodeURIComponent(new URL('../update/#'+code,location.href).href)+';end';
+})();
+</script><script>
+(async function(){
+  var mine=(location.hash.match(/^#v=(\d+)$/)||[])[1],get=function(id){return document.getElementById(id)};
+  if(!mine||get('phone').hidden)return;
+  get('why').hidden=get('back').hidden=true;
+  try{
+    var latest=await(await fetch('../version/yomi.json',{cache:'no-cache'})).json();
+    if(!(latest.code>0))throw new Error('not a version file');
+    var is=latest.code>+mine;
+    get('head').textContent=is?'יש גרסה חדשה של יומי':'יומי מעודכן';
+    get('which').textContent=is?'גרסה '+latest.version:'זו הגרסה האחרונה, '+latest.version+'. אין מה להתקין.';
+    if(is)(latest.news||[]).forEach(function(line){get('news').appendChild(document.createElement('li')).textContent=line});
+    get('news').hidden=!is;get('get').hidden=!is;
+  }catch(problem){console.warn(problem);get('head').textContent='עדכון יומי';get('which').textContent='לא הצלחנו לבדוק אם יש גרסה חדשה. אפשר להוריד מכאן את האחרונה.'}
+  get('which').hidden=false;
+})();
+</script>
+</body>
+</html>
