@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://yomam.org/">
+<script>
+addEventListener('DOMContentLoaded',function(){
+  // Not tried in Safari (every browser of an iPhone is Safari inside): there one stays
+  if(/^Apple/.test(navigator.vendor))return;
+  var ask=document.createElement('object'),late=false;
+  function stay(){late=true;ask.remove()}
+  ask.onload=function(){if(!late){stay();location.replace('https://yomam.org/'+location.search+location.hash)}};
+  ask.onerror=stay;
+  // Whoever already began to read or to press is not taken away
+  addEventListener('pointerdown',stay,{once:true});addEventListener('keydown',stay,{once:true});
+  setTimeout(stay,5000);
+  ask.setAttribute('aria-hidden','true');ask.tabIndex=-1;ask.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+  ask.data='https://yomam.org/robots.txt?'+Date.now();
+  document.body.append(ask);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומם: ספרייה תורנית ולימוד יומי, למחשב ולטלפון</title>
+<meta name="description" content="ספרייה תורנית של יותר מ־1,500 ספרים ו־352 פירושים, עם חיפוש אחד בכולם, ועם כל סדרי הלימוד היומיים. חינם, גם בלי אינטרנט. למחשב, לאנדרואיד, לאייפון ולרכב.">
+<meta name="theme-color" content="#EADCBB" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0B1526" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<script src="count.js" defer></script>
+<link rel="preload" href="fonts/NotoSerifHebrew-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<script>document.documentElement.className='js'</script>
+<style>
+/* The home page of the site: a wall of shelves made of the names of the books, and the page under it. The ornament is text (letters.js).
+   Without a script everything is on the page, in a row. */
+@font-face{font-family:Ui;src:url(fonts/ToremezUIHumanist-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Ui;src:url(fonts/ToremezUIHumanist-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Sefer;src:url(fonts/NotoSerifHebrew-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Sefer;src:url(fonts/NotoSerifHebrew-Bold.ttf);font-weight:700;font-display:swap}
+
+/* b1-b3: the ground, from its light outwards. s…: on a sheet of parchment. m…: the small letters. w…: the small letters inside a big word */
+:root{color-scheme:light dark;--ink:#F1E8D2;--soft:#BDBAB0;--gold:#E9BC55;--btn:#E9BC55;--on:#14213A;--rule:#E9BC5538;--b1:#22395F;--b2:#13223D;--b3:#0B1526;
+--sheet:#F7EFDC;--si:#17233C;--ss:#565043;--sg:#825005;--sl:#17233C2e;--mark:#EAC46A80;--band:#14213A;
+--mi:#EADFC4;--mg:#F0C35A;--ei:#4B4A48;--eg:#A66300;--wi:#1A2A47;--wg:#9A5B00;--w1:#FFFBEF;--w2:#F6EACB;--w3:#E6CF9B;--wt:.62}
+@media(prefers-color-scheme:light){:root{--ink:#17233C;--soft:#565248;--gold:#825005;--btn:#1B2C4E;--on:#FBF3DF;--rule:#17233C2e;--b1:#FFFBF0;--b2:#F4EAD2;--b3:#EADCBB;--sheet:#FFFBF0;
+--mi:#1B2C4E;--mg:#A66300;--wi:#F3E3B8;--wg:#FFD370;--w1:#31507F;--w2:#1F3560;--w3:#14233F;--wt:.55}}
+
+/* The parts are told apart by their ground. other: day in the middle of the night, and night in the middle of the day. raised: a lighter blue, or a deeper sand */
+.other{--ink:#17233C;--soft:#565248;--gold:#825005;--btn:#1B2C4E;--on:#FBF3DF;--rule:#17233C2e;--b1:#FFFBF0;--b2:#F4EAD2;--b3:#EADCBB;--sheet:#FFFBF0;--mi:#1B2C4E;--mg:#A66300;--b1:#F6EDD8;--b2:#F0E4C8;--b3:#E8D9B6}.raised{--b1:#2C4878;--b2:#223A63;--b3:#1B2F53}
+@media(prefers-color-scheme:light){.other{--ink:#F1E8D2;--soft:#C6C3BA;--gold:#E9BC55;--btn:#E9BC55;--on:#14213A;--rule:#E9BC5538;--sheet:#F7EFDC;--mi:#EADFC4;--mg:#F0C35A;--b1:#22395F;--b2:#182A49;--b3:#101D35}.raised{--b1:#E6D3A6;--b2:#DEC994;--b3:#D6BF86;--soft:#4B463A;--gold:#6E4200}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--b3);color:var(--ink);font:400 18px/1.6 Ui,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+img{display:block;height:auto}canvas{display:block;pointer-events:none}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.nb{white-space:nowrap}.wrap{max-width:1240px;margin:auto;padding:0 34px}
+.btn{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:4px;background:var(--btn);color:var(--on);font-weight:700;white-space:nowrap;transition:filter .2s}
+.btn:hover{filter:brightness(1.12)}
+.two{display:inline-flex;gap:9px;align-items:center;min-height:48px;font-weight:700;white-space:nowrap;transition:color .2s}.two:hover{color:var(--gold)}
+
+/* The strip above */
+.top{position:fixed;inset:0 0 auto;z-index:9;display:flex;justify-content:space-between;align-items:center;height:62px;padding:0 34px;font-size:17px;background:var(--b3);box-shadow:0 1px 0 var(--rule)}
+.top nav{display:flex;gap:24px}.top nav>*{min-height:44px;display:flex;align-items:center;transition:color .2s}.top nav>:hover{color:var(--gold)}
+.home{display:flex;gap:10px;align-items:center;min-height:44px;font:700 22px Sefer}
+
+/* The name of Yomam in the middle, names of books that float around it, and the search among them */
+.wall{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:62px 34px 0;display:grid;place-items:center;background:radial-gradient(60% 70% at 50% 45%,var(--b1) 0,var(--b2) 50%,var(--b3) 100%)}.sky{position:absolute;inset:0;pointer-events:none}
+/* Names of books and commentators that float around the name of Yomam (site.js). What is searched for is in gold */
+.sky span{position:absolute;top:0;left:0;font-family:Sefer;font-weight:700;line-height:1.3;white-space:nowrap;color:var(--ink);opacity:0;will-change:transform,opacity;transition:color .5s,text-shadow .5s}.sky .hot{color:var(--gold);text-shadow:0 0 22px color-mix(in srgb,var(--gold) 45%,transparent)}
+.ask{position:relative;z-index:2;width:min(640px,100%);text-align:center}.ask #word{display:block;margin:0 auto}
+h1{font:700 100px/1.2 Sefer;color:var(--gold)}.js h1{position:absolute;opacity:0;font-size:20px}
+.lead{font:700 24px/1.45 Sefer;text-wrap:balance}.box{max-width:470px;margin-inline:auto}.box input{text-align:right}
+.box{display:flex;align-items:center;gap:12px;background:var(--sheet);color:var(--si);border-radius:4px;padding:0 18px;min-height:52px;margin-top:12px;box-shadow:0 14px 40px #0006}.box input{flex:1;min-width:0;min-height:50px;border:0;background:none;outline:0;font:700 18px Sefer;color:inherit}.box input::placeholder{color:var(--ss);opacity:1;font-weight:400}.box:focus-within{outline:2px solid var(--gold);outline-offset:3px}.box,.hit{display:none}.js .hit{display:block}.js .box{display:flex}
+.hit{font:700 16px/1.55 Sefer;min-height:28px;margin-top:9px}.act .btn{min-height:48px}.hit.none{font:400 16px/1.55 Ui;color:var(--soft)}.hit i{font-style:normal;color:var(--gold)}
+.act{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;margin-top:8px}.rest{display:inline-flex;gap:20px}.mine{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.fine{color:var(--soft);font-size:15px;margin-top:8px}
+.win{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #0004,0 26px 70px #0008}
+.note{color:var(--soft);margin-top:26px;max-width:62ch}.note.wrap{max-width:1240px;margin:0 auto;padding-top:34px}
+
+/* The shelves */
+.shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:0 34px}
+.shelves button,.shelf summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:54px;padding:8px 0;border-top:1px solid var(--rule);font:700 22px/1.5 Sefer;cursor:pointer;transition:color .2s}.shelves :is(button,summary) span{font:400 16px Ui;color:var(--soft);white-space:nowrap}
+.shelves button:hover,.shelves [aria-expanded=true]{color:var(--gold)}
+.shelves .open{background:var(--sheet);color:var(--si);padding:24px 30px;margin:0 0 14px;font:400 17px/1.45 Sefer;max-height:330px;overflow:auto}.js .shelves .open{grid-column:1/-1;columns:4 190px;column-gap:30px}.shelves .open span{display:block;padding:3px 0;break-inside:avoid}.shelves .open .hot{background:var(--mark)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:54px 44px}.pair figure{margin:0}.pair figcaption{margin-top:18px;color:var(--soft)}.pair b{display:block;font:700 26px Sefer;color:var(--ink)}
+
+/* The shelf of today */
+.daily{display:grid;grid-template-columns:400px minmax(0,1fr);gap:54px;align-items:center}.daily .sub{margin-bottom:14px}
+.ol a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px;border-top:1px solid var(--rule);padding:5px 0;line-height:1.4;transition:color .2s}.ol a:hover{color:var(--gold)}.ol b{font:700 18px/1.5 Sefer;white-space:nowrap}.ol span{color:var(--soft);font-size:16px;text-align:left}
+.when{display:flex;align-items:center;gap:4px;font:700 19px Sefer;color:var(--gold);min-height:44px}.when [data-step="-1"]{margin-right:-10px}
+.when button{min-width:36px;min-height:44px;display:grid;place-items:center}.when .back{font:700 16px Ui;padding:0 8px}
+
+/* What the phone has: a page with a word for every thing */
+.inside{padding:64px 0 90px}
+.sheet{position:relative;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl)}
+.inside .sheet{width:min(1240px,100vw - 80px);margin:auto;padding:44px}
+.edge{position:absolute;inset:0;pointer-events:none}
+.page{border:1.5px solid var(--sl);padding:0 30px 26px;position:relative}
+.rh{display:grid;grid-template-columns:1fr auto 1fr;font:700 18px Sefer;padding:12px 0;border-bottom:3px double var(--sl);margin-bottom:24px}.rh h2{font:inherit}.rh .date{text-align:left}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr) 216px}
+.cols>*{padding:0 26px}.sayc{padding-right:0;border-left:1px solid var(--sl)}.pic{padding-left:0;border-right:1px solid var(--sl)}
+.panel{float:right;position:relative;width:250px;height:138px;margin:6px 0 8px 24px;background:var(--band);display:none;place-items:center}.js .panel{display:grid}
+.words p{font:700 24px/1.78 Sefer}.words p a{border-bottom:2px solid var(--sg);transition:background-color .3s}.words p a:hover,.words p .at{background:var(--mark)}
+.words .tip{font:400 16px/1.6 Ui;color:var(--ss);margin-top:14px}
+.say article+article{margin-top:22px}.js .say article{display:none;margin:0}.js .say .at{display:block}
+.say h3{font:700 22px/1.5 Sefer;color:var(--sg)}.say{font:400 18px/1.6 Sefer}.say p+p,.say ol+p{margin-top:8px}.say ol{padding-right:22px}.say .soft{color:var(--ss);font-size:16px}.js .say{min-height:236px}
+.zm{border-top:1px solid var(--sl);margin-top:14px;padding-top:12px;font-size:16px;line-height:1.75}.zm h3{font:700 17px Sefer;color:var(--sg)}.zm div{display:flex;justify-content:space-between}
+.pic img{width:190px;border-radius:18px;box-shadow:0 0 0 1px var(--sl),0 10px 26px #0002;display:none}.pic .at{display:block}
+/* The subjects: the list of contents of a book, with letters between the name and the place */
+.part,.end,.inside{color:var(--ink)}.part{position:relative;overflow-x:clip;padding:92px 0;scroll-margin-top:-18px;background:radial-gradient(70% 60% at 50% 42%,var(--b2),var(--b3))}
+.part h2{font:700 52px/1.2 Sefer}.sub{color:var(--soft);margin:6px 0 34px}
+#perushim{position:absolute;top:0}
+.toc{position:relative}.lead2{position:absolute;inset:0 0 auto auto}
+.sd{position:static;scroll-margin-top:90px}.sd>summary{position:relative;display:flex;align-items:baseline;gap:14px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;border-top:1px solid var(--rule);transition:color .2s}
+summary::-webkit-details-marker{display:none}
+.sd>summary b{font:700 23px/1.5 Sefer;white-space:nowrap}.sd>summary i{flex:1}.sd>summary span{color:var(--soft);font-size:17px}.sd>summary:hover,.sd[open]>summary{color:var(--gold)}
+.bd{position:relative;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl);padding:50px 52px;margin:4px 0 20px}
+.bd .panel{float:none;width:auto;height:116px;margin:0 0 20px}
+.bd .today{font:700 20px/1.5 Sefer;white-space:pre-line;color:var(--sg);margin-bottom:6px}.bd .today:empty{display:none}
+.bd>b{display:block;margin-top:18px;font:700 17px Sefer;color:var(--sg)}.bd p+p{margin-top:8px}.soft{color:var(--soft);font-size:16px}
+.files a{display:flex;align-items:center;gap:9px;min-height:44px;border-top:1px solid var(--rule);font-weight:700;transition:color .2s}.files a:hover{color:var(--gold)}.files small{color:var(--soft);font-weight:400;font-size:15px;margin-right:auto;white-space:nowrap}
+.news{list-style:disc;padding-right:20px}.news li+li{margin-top:4px}.fine a{color:var(--gold);font-weight:700}
+.files .i{width:18px;height:18px}
+.bd details,.how,.way details,.end details{margin-top:14px}.bd details summary,.how summary,.way summary,.end summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:8px;list-style:none}
+details summary .i{transition:transform .3s}details[open]>summary .i{transform:rotate(180deg)}
+.how{border-top:1px solid var(--rule);padding-top:8px;margin:0}.how ol{padding-right:22px}.how li+li,.how ol+p,.how p+.files,.how .files+p{margin-top:8px}.how .files{max-width:420px}
+.how summary{font:700 19px Sefer}
+@media(min-width:1240px){
+ .js .toc>*:not(canvas){width:calc(100% - 500px)}
+ .js .sd[open]>.bd{position:absolute;left:0;top:0;width:450px;margin:0}
+ .js .sd[open]>summary:after{content:"";position:absolute;left:-26px;top:50%;border:7px solid transparent;border-right:0;border-left-color:var(--gold);margin-top:-6px}
+}
+
+/* The devices stand on a shelf, each as wide as it is, and under them the page of the one that was chosen */
+.inst{max-width:1100px;margin:auto}
+.devs{position:relative;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,13fr) minmax(0,13fr) minmax(0,34fr);gap:0 44px;align-items:end}.devs>canvas{position:absolute;inset:0;pointer-events:none}
+.dev{position:relative;text-align:center;padding-bottom:26px}.fr{display:block;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.dev img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px #0005,0 0 0 5px #0B1526,0 0 0 6px var(--rule);transition:filter .5s}.dev:is([data-k=android],[data-k=iphone]) img{border-radius:9%/4.500%}
+.dev strong{display:block;font:700 24px/1.4 Sefer;margin-top:52px;white-space:nowrap;transition:color .2s}.dev:hover strong,.dev[aria-selected=true] strong{color:var(--gold)}
+.js .dev img{filter:brightness(.55) saturate(.6)}.js .dev:hover img{filter:brightness(.8)}.js .dev[aria-selected=true] img{filter:none}.dev:hover .fr{transform:scale(1.02)}.js .dev[aria-selected=true] .fr{transform:scale(1.05)}
+.js .dev[aria-selected=true]:after{content:"";position:absolute;left:50%;bottom:0;margin-left:-13px;border:13px solid transparent;border-top:0;border-bottom:14px solid var(--sheet)}
+.way{position:relative}.way article{position:relative;scroll-margin-top:80px;background:var(--sheet);color:var(--si);--gold:var(--sg);--soft:var(--ss);--rule:var(--sl);--btn:#1B2C4E;--on:#FBF3DF;padding:52px 58px}@media(min-width:900px){.way article,.js .way .at{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 56px;align-items:start}.way article>:not(div,canvas){grid-column:1/-1}}.way article+article{margin-top:24px}.js .way article{margin:0}.js .way article:not(.at){display:none}
+.way h3{font:700 26px/1.4 Sefer;margin-bottom:8px}.way ol{padding-right:22px;margin:10px 0 20px}.way li+li{margin-top:8px}.way li::marker,.how li::marker,.say li::marker{color:var(--gold);font-weight:700}
+.way .soft{margin-top:8px}.way .weigh{display:flex;flex-wrap:wrap;gap:0 18px;margin:14px 0 0;font-size:17px}.way .weigh b{color:var(--sg)}.way details{margin-top:4px}code{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;font-size:14px}
+
+/* The end, and the lines that grow shorter, as at the end of a book */
+.end{border-top:1px solid var(--rule);padding:44px 0 40px;text-align:center}.psak{font:700 21px Sefer}.ends{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px;margin-top:10px}
+.end .two{font-weight:400;text-decoration:none}.still{display:none}.js .still{display:inline-flex}.still .b,.still[aria-pressed=true] .a{display:none}.still[aria-pressed=true] .b{display:block}.calm .still{display:none}
+.end details p{max-width:80ch;margin:8px auto 0;text-align:right}.end a{text-decoration:underline;text-underline-offset:4px}.end summary{font-weight:400}.tam{margin:34px auto 0}
+
+/* The films */
+dialog{width:min(1100px,100vw - 28px,(96dvh - 92px)*16/9 + 30px);max-height:96dvh;padding:14px;border:1px solid #E9BC5555;border-radius:4px;background:#0B1526;color:#F1E8D2}dialog::backdrop{background:#060C18CC}
+dialog video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(96dvh - 92px);background:#0F1A28}
+.reel{display:flex;gap:6px;margin-bottom:10px}.reel :is(button,a){min-height:44px;padding:0 12px;border-radius:4px;font-weight:700;font-size:16px;display:flex;align-items:center}.reel [aria-pressed=true]{background:#F1E8D2;color:#0B1526}.reel .x{margin-inline-start:auto}
+
+@media(max-width:1239px){
+ .shelves{grid-template-columns:1fr 1fr}.daily,.pair{grid-template-columns:minmax(0,1fr);gap:34px}
+ .inside{padding:30px 0 40px}.inside .sheet{width:auto;margin:0 10px;padding:24px}.page{padding:0 14px 20px}
+}
+@media(max-width:900px){
+ .cols{grid-template-columns:1fr}.cols>*{padding:0;border:0}.sayc{border-bottom:1px solid var(--sl);padding-bottom:14px;margin-bottom:16px}.js .say{min-height:0}.zm{display:none}
+ .pic{margin:24px auto 0}.pic img{width:210px}
+}
+@media(max-width:760px){
+ .wrap{padding:0 18px}.top{height:56px;padding:0 14px;font-size:16.5px}.home span{display:none}.home{min-width:30px}
+ .top nav{gap:13px;font-size:15.500px}.top nav .late{display:none}.top nav>*{white-space:nowrap}
+ .wall{padding:176px 18px 40px}.lead{font-size:20px}.box input{font-size:17px}.hit{min-height:50px}
+ .act .btn{width:100%}.rest{justify-content:center;width:100%}.fine{font-size:15px;margin-top:0;padding:0 4px}
+ .win{border-radius:6px}
+ .shelves{gap:0 18px}.shelves button{font-size:18px;min-height:50px}.shelves button span{font-size:14.500px}.shelves .open{padding:18px;columns:1}.pair{gap:38px}
+ .rh{grid-template-columns:auto 1fr;gap:12px;font-size:16px}.rh h2{text-align:left}.rh .date{display:none}
+ .inside .panel{width:140px;height:86px;margin-left:16px}.words p{font-size:20.500px}
+ .part{padding:56px 0;scroll-margin-top:16px}.part h2{font-size:38px}.sub{margin-bottom:22px}
+ .sd>summary{flex-wrap:wrap;gap:0 14px;padding:9px 0 10px}.sd>summary b{font-size:21px;white-space:normal}.sd>summary i{display:none}.sd>summary span{flex-basis:100%;font-size:16px}
+ .bd,.way article{padding:44px 40px 40px}.bd .panel{height:92px}
+ .devs{grid-template-columns:minmax(0,30fr) minmax(0,15fr) minmax(0,15fr) minmax(0,25fr);gap:0 14px}.dev img{border-radius:4px;box-shadow:0 0 0 1px #0005,0 0 0 3px #0B1526}.dev strong{font-size:16px;margin-top:34px;margin-inline:-8px}.way .btn{width:100%}
+}
+@media(max-width:374px){.top nav{gap:9px;font-size:14px}.shelves{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* What comes in when one reaches it (site.js) */
+.wait{opacity:0}.top nav [aria-current]{color:var(--gold)}
+@media print{canvas,.top{display:none!important}.wait{opacity:1}}
+
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="#shaar" aria-label="יומם, לתחילת הדף"><img src="img/icon.svg" width="30" height="30" alt=""><span>יומם</span></a><nav aria-label="חלקי הדף"><a href="#sifriya">הספרייה</a><a href="#hipus">חיפוש</a><a href="#yomi">הלימוד היומי</a><a href="#hatkana">התקנה</a><a class="late" href="guide/">מדריך</a></nav></header>
+<main>
+<section class="wall" id="shaar" aria-label="יומם">
+<div class="sky" aria-hidden="true" data-names="23|רש״י|תוספות|פני משה|קרבן העדה|רידב״ז|מקדש מלך|הרמ״ז|אור החמה|יהל אור|שפתי חכמים|רמב״ן|אבן עזרא|אור החיים|כלי יקר|ספורנו|בעל הטורים|מצודת דוד|מצודת ציון|ברטנורא|עיקר תוספות יום טוב|משנה ברורה|ביאור הלכה|באר מים חיים|תרגום|תרגום שני|תפסיר רס״ג|תרגום ירושלמי|תרגום יונתן|אבן עזרא הקצר|אבן עזרא מהדורא תניינא|אברבנאל|בכור שור|חזקוני|דעת זקנים|אשכול הכופר|הדר זקנים|עמנואל הרומי|יוסף אבן יחיא|קיצור בעל הטורים|מאירי|מנחת שי|רבנו בחיי|רבינו חננאל|רד״ק|רלב״ג|רלב״ג ביאור המלות|רשב״ם|ריב״א|ר׳ סעדיה גאון|שלום אסתר|תולדות יצחק|צרור המור|אדרת אליהו|אהבת יהונתן|אלשיך|אבי עזר|נחל אשכול|נחל קדומים|דברי דוד|גור אריה|הכתב והקבלה|העמק דבר|הרחב דבר|אגרת שמואל|פלגי מים|תעלומות חכמה|מגילת סתרים|לחם דמעה|לבוש האורה|מלבי״ם|מלבי״ם באור המילות|מחוקקי יהודה; קרני אור|מחוקקי יהודה; יהל אור|מגלה עמוקות|מחיר יין|מיני תרגומא|מזרחי|נחלת יעקב|נתינה לגר|אור חדש|ראשון לציון|שפתי כהן|תורה תמימה|יריעות שלמה|ישע אלהים|ברכת אשר על התורה|קונטרס חיבה יתירה|מגן אבות|רבינו שמעיה על משנה מדות|ראב״ד|רבינו יונה|רמב״ם|ר״ש משאנץ|יכין|בועז|גר״א|הון עשיר|לחם שמים|מראית העין|מלאכת שלמה|מדרש שמואל על אבות|מותר קנים על משנה קינים|פתח עינים|רש״ש|תוספות רבי עקיבא איגר|תוספות יום טוב|יש סדר למשנה|זרוע ימין|חן אבות|חידושי רמב״ן|המאור|חידושי אנשי שם|הגהות חוות יאיר|הגהות הב״ח|הגהות מאלפס ישן|השגות הראב״ד|מלחמת השם|נימוקי יוסף|רבינו אפרים|רבינו יהונתן מלוניל|ר״ן|ספר הזכות|שלטי הגיבורים|חידושי הרמב״ם|פירוש הרא״ש|כתב יד רש״י|מפרש|מרדכי על בבא בתרא|חדושי הרא״ה|פסקי תוספות|רבינו גרשום|רשב״א|רשב״א (מיוחס לו)|ר״י מיגאש|ריטב״א|דברי חמודות|קרבן נתנאל|מעדני יום טוב|פילפולא חריפתא|תפארת שמואל|תוספות חד מקמאי|תוספות הרא״ש|תוספות ר״י הזקן|תוספות רי״ד|תוספות שאנץ|תוספות ישנים|יד רמה|בן יהוידע|חידושי רבי עקיבא איגר|חידושי אגדות|חידושי הלכות|חידושי חתם סופר|חכמת שלמה|גליון הש״ס|הגהות יעב״ץ|מהר״ם|מהר״ם שיף|פני יהושע|שיטה מקובצת|באר שבע|חידושי הרי״מ|גבורת ארי|ביאור ראובן|רשימות שיעורים|ביאור שטיינזלץ|בנין יהושע|פי׳ החיד״א|נוסחת הגר״א|הגהות|הגהות הגרי״ב|הגהות ומראה מקומות|כסא רחמים|לב חכמים|מסורת הש״ס|מצפה איתן|נוסחא חדשה|נוסחאות כ״י|תומת ישרים|עמודי ירושלים|ביאור הגר״א|חידושי רידב״ז|חידושי מהר״א גריידץ|הגהות רד״א|הגהות מהר״ם די לונזאנו|הגהות יפ״מ|ככר לאדן|מראה הפנים|שיירי קרבן|תוספות הרי״ד|חידושים ומקורים מהר״ץ חיות|חידושים ומקורים מבעל מנחת חינוך|חידושים והגהות הגרי״ב|חידושים ומקורים מהרב זלמן מווילנא|עבודת המלך|בן אריה|בני אהובה|בני בנימין|בינה לעתים|ברכת אברהם|חמדת ישראל|חשק שלמה|חידושי מים חיים|חידושים מהגאון בעל מחנה אפרים|באורי מהר״י קורקוס והרדב״ז|דברי שאול - עדות ביוסף|דברי ירמיהו|אבן האזל|הגהות כבוד מלכים|הר המוריה|כסף משנה|קרית ספר|קובץ על היד החזקה|לחם משנה|לב שלם|מעשי למלך|מעשה רקח|מגיד משנה|הגהות מהר״ם פדווא|מקורי הרמב״ם לרש״ש|מגדל עוז|משנה למלך|נחל איתן|אור שמח|פרי חדש|סדר משנה|ספר המנוחה|שער המלך|שורשי הים|קונטרס תשובה מיראה|צפנת פענח|ציוני מהר״ן|יד דוד|יד איתן|יקר תפארת|יכהן פאר|יצחק ירנן|עטרת זקנים|באר היטב|באר הגולה|בית מאיר|בית שמואל|חתם סופר|חלקת מחוקק|חדושי הלכות נדה|חק יעקב|דגול מרבבה|אליה רבה|אשל אברהם|עזר מקודש|הגהות אמרי ברוך|כף החיים|כרתי|כסף הקדשים|קצות החושן|לבושי שרד|מגן אברהם|מטה יהונתן|מאירת עיניים|נקודות הכסף|נתיב חיים|נתיבות המשפט, ביאורים|נתיבות המשפט, חידושים|פלתי|פתחי תשובה|הגהות רבי עקיבא איגר|שערי תשובה|תפארת ישראל|תורת השלמים|טורי זהב|אורים ותומים, אורים|אורים ותומים, תומים|יד אברהם|יד אפרים|פירוש קצר|מסורת התוספתא|תוספתא כפשוטה|שינויי נוסחאות|חפץ חיים|עץ יוסף|מהרז״ו הקצר|מתנות כהונה|משנת דרבי אליעזר|פירוש מהרז״ו|ידי משה|יפה ענף|יפה קול|יפה תואר|הערות בובר|פר אחד|ביאור הרד״ל|מדרש לקח טוב|הערות ותיקונים על מדרש אגדה|מאיר עין|יעב״ץ|ב״ח|בית יוסף|דרכי משה|דרישה|פרישה|קונטרס אחרון|מנחת חינוך|השגות הרמב״ן|מגילת אסתר|לב שמח|סלע המחלקות|נשמת אדם|בדק הבית|ברית משה|ברית עולם|ביאור על ספר המצוות לרס״ג|העמק שאלה|הגהות חדשות על ספר מצוות קטן|הגהות רבנו פרץ על ספר מצוות קטן|הגהות הרד״ל על ספר הפרנס|משמרת הבית|נתיב חסד|פירוש קדמון|הגהות המו״ל על ספר הפרנס|שאילת שלום|תועפות ראם|זוהר הרקיע|הערות שוליים|מראי מקומות הערות וציונים|פת לחם|מרפא לנפש|טוב הלבנון|פירושים והערות מהרב יהושע הרטמן|אפודי|קרשקש|שם טוב|פרי יצחק|אפוד בד|קמחא דאבישונא|כוס של אליהו|מערכת היידענהיים|מעשה ניסים|מרבה לספר|נפתלי שבע רצון|שבלי הלקט|פירוש הפלאה|מדרש בחדוש|הפלאה שבערכין|קונטרס פליטת ספרים"></div>
+<div class="ask"><h1>יומם</h1><canvas id="word" aria-hidden="true"></canvas>
+<p class="lead">יותר מ־1,500 ספרים, ולימוד יומי, בתוכנה אחת למחשב.</p>
+<label class="box"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="שם של ספר או מפרש" aria-label="חיפוש שם של ספר או מפרש ביומם"></label>
+<p class="hit" aria-live="polite">איזה ספר תרצו לפתוח?</p>
+<div class="act"><a class="btn pc" href="https://yomam.org/get.php?p=desktop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדה למחשב</a><a class="btn mine" href="download/yomam.apk" download hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v18H8zM11 18h2"/></svg><span>לטלפון הזה: אנדרואיד</span></a><span class="rest"><a class="two" data-k="android" href="#android">אנדרואיד</a><a class="two" data-k="iphone" href="#iphone">אייפון</a><a class="two" href="#car">רכב</a></span></div>
+<p class="fine">חינם, בלי פרסומות. לחלונות 10 ו־11, <span class="nb">1.1 ג״ב להורדה, וכל הספרים בפנים</span>. <a class="nb" href="#hadash">מה חדש</a></p></div>
+</section>
+
+<section class="part other" id="sifriya">
+<div class="wrap"><h2>המדפים</h2><p class="sub">כל נושא הוא מדף. לוחצים, והוא נפתח.</p>
+<div class="shelves">
+<details class="shelf"><summary>תנ״ך<span>106 ספרים</span></summary><div class="open"><span data-y>בראשית</span><span data-y>שמות</span><span data-y>ויקרא</span><span data-y>במדבר</span><span data-y>דברים</span><span data-y>יהושע</span><span data-y>שופטים</span><span data-y>שמואל</span><span data-y>מלכים</span><span data-y>ישעיה</span><span data-y>ירמיה</span><span data-y>יחזקאל</span><span data-y>תרי עשר</span><span data-y>תהילים</span><span data-y>משלי</span><span data-y>איוב</span><span data-y>שיר השירים</span><span data-y>רות</span><span data-y>איכה</span><span data-y>קהלת</span><span data-y>אסתר</span><span data-y>דניאל</span><span data-y>עזרא ונחמיה</span><span data-y>דברי הימים</span><span data-p>אבן עזרא הקצר על שמות</span><span data-p>אברהם יגל (על התנ״ך)</span><span data-p>אגרת שמואל</span><span data-p>אדרת אליהו (ר׳ יוסף חיים)</span><span data-p>אדרת אליהו על נביאים כתובים</span><span data-p>אור דוד</span><span data-p>אור הישר (תנ״ך)</span><span data-p>אילת השחר (מלבי״ם)</span><span data-p>איש כלבבו; שמואל</span><span data-p>איש לשבטו; שופטים</span><span data-p>אמרי יושר על רות</span><span data-p>ארץ חמדה על התורה</span><span data-p>אשכול הכופר (רות)</span><span data-p>באורי מהרא״י</span><span data-p>באר היטב (עה״ת)</span><span data-p>באר יצחק (על פירש״י)</span><span data-p>באר יצחק עה״ת</span><span data-p>בית הלוי על התורה</span><span data-p>בעלי ברית אברם</span><span data-p>בקע לגולגלת (על התנ״ך)</span><span data-p>ברטנורא על התורה</span><span data-p>ברית שלום (מגילות הגדה של פסח)</span><span data-p>ברכת אברהם (רות)</span><span data-p>ברכת משה (שפירא)</span><span data-p>גשמי ברכה</span><span data-p>דברי דוד עה״ת</span><span data-p>דברי יהונתן</span><span data-p>דברי שאול עה״ת ומגילות</span><span data-p>דבש תמר, א (תורה)</span><span data-p>הטור הארוך</span><span data-p>ויזרע יצחק</span><span data-p>זבח השלמים</span><span data-p>זכרון אהרן</span><span data-p>חלקי אבנים</span><span data-p>חנוכת התורה</span><span data-p>חתם סופר על התורה</span><span data-p>ישועות יעקב עה״ת</span><span data-p>כלי חמדה במדבר</span><span data-p>כלי חמדה בראשית</span><span data-p>כלי חמדה דברים</span><span data-p>כלי חמדה ויקרא</span><span data-p>כלי חמדה שמות</span><span data-p>כלי יקר על נביאים ראשונים</span><span data-p>כלי פז על ישעיה (חלקי)</span><span data-p>לוח ארז</span><span data-p>לוח ארז החדש</span><span data-p>לי לישועה (על התנ״ך)</span><span data-p>מאורי אש</span><span data-p>מגלה עמוקות</span><span data-p>מהר״ם שיק על התורה</span><span data-p>מחזה לאברהם</span><span data-p>מלאכת מחשבת</span><span data-p>מעבור הארץ; יהושע</span><span data-p>מעשי השם</span><span data-p>מראות הצובאות על נביאים ראשונים</span><span data-p>משך חכמה</span><span data-p>משכיל לדוד</span><span data-p>נחל שורק</span><span data-p>עזרא בן שלמה על שיר השירים</span><span data-p>פירוש הרוקח על שיר השירים</span><span data-p>פני דוד</span><span data-p>פנים יפות בראשית</span><span data-p>פרדס יוסף בראשית</span><span data-p>פרדס יוסף ויקרא</span><span data-p>צוארי שלל</span><span data-p>צידה לדרך על פירוש רש״י לתורה</span><span data-p>רא״ש על התורה</span><span data-p>ראש דוד</span><span data-p>ראשון לציון על נ״ך</span><span data-p>רלב״ג</span><span data-p>רלב״ג על התורה</span><span data-p>שפתי חכמים</span><span data-p>שפתי כהן במדבר</span><span data-p>שפתי כהן בראשית</span><span data-p>שפתי כהן דברים</span><span data-p>שפתי כהן ויקרא</span><span data-p>שפתי כהן שמות</span><span data-p>תולדות יוסף על חמש מגילות</span><span data-p>תורה תמימה על התורה</span><span data-p>תורת משה - אלשיך</span><span data-p>תיבת גמא</span><span data-p>תפארת יהונתן</span></div></details>
+<details class="shelf"><summary>משנה<span>27 ספרים</span></summary><div class="open"><span data-y>משנה, סדר זרעים</span><span data-y>משנה, סדר מועד</span><span data-y>משנה, סדר נשים</span><span data-y>משנה, סדר נזיקין</span><span data-y>משנה, סדר קדשים</span><span data-y>משנה, סדר טהרות</span><span data-p>אהבת איתן</span><span data-p>אור הישר (זרעים)</span><span data-p>אור הישר (טהרות)</span><span data-p>גלות עליות</span><span data-p>דבש תמר, ב (פירוש המשניות להרמב״ם)</span><span data-p>דרך חיים</span><span data-p>חלת אהרן (זרעים)</span><span>חן אבות</span><span data-p>יש סדר למשנה הקדמה</span><span data-p>לחם שמים, הקדמה לפירוש המשנה</span><span data-p>מדרש שמואל על אבות</span><span data-p>משנה אחרונה</span><span data-p>פירושים והערות מהרב יהושע הרטמן על דרך חיים</span><span data-p>פתח האוהל</span><span data-p>קול הרמ״ז זרעים</span><span data-p>קול הרמ״ז מועד</span><span data-p>קול הרמ״ז נזקין</span><span data-p>קול הרמ״ז נשים</span><span data-p>קול הרמ״ז קדשים</span><span data-p>רמב״ם</span><span data-p>תוספות יום טוב</span></div></details>
+<details class="shelf"><summary>תוספתא<span>2 ספרים</span></summary><div class="open"><span>תוספתא, סדר זרעים</span><span>תוספתא, סדר זרעים (ליברמן)</span></div></details>
+<details class="shelf"><summary>גמרא<span>298 ספרים</span></summary><div class="open"><span data-y>ברכות</span><span data-y>שבת</span><span data-y>עירובין</span><span data-y>פסחים</span><span data-y>שקלים</span><span data-y>יומא</span><span data-y>סוכה</span><span data-y>ביצה</span><span data-y>ראש השנה</span><span data-y>תענית</span><span data-y>מגילה</span><span data-y>מועד קטן</span><span data-y>חגיגה</span><span data-y>יבמות</span><span data-y>כתובות</span><span data-y>נדרים</span><span data-y>נזיר</span><span data-y>סוטה</span><span data-y>גיטין</span><span data-y>קידושין</span><span data-y>בבא קמא</span><span data-y>בבא מציעא</span><span data-y>בבא בתרא</span><span data-y>סנהדרין</span><span data-y>מכות</span><span data-y>שבועות</span><span data-y>עבודה זרה</span><span data-y>הוריות</span><span data-y>זבחים</span><span data-y>מנחות</span><span data-y>חולין</span><span data-y>בכורות</span><span data-y>ערכין</span><span data-y>תמורה</span><span data-y>כריתות</span><span data-y>מעילה</span><span data-y>תמיד</span><span data-y>נדה</span><span>אבות דרבי נתן</span><span data-p>אבן העוזר על הש״ס</span><span data-p>אהל דוד מסכתות שונות</span><span data-p>אהל דוד שבועות יבמות</span><span data-p>אהל משה (הורוביץ), חלק א</span><span data-p>אור הישר (בכורות)</span><span data-p>אור הישר (זבחים)</span><span data-p>אור הישר (חולין)</span><span data-p>אור הישר (נזיקין א)</span><span data-p>אור הישר (נזיקין ב)</span><span data-p>אור הישר (נשים א)</span><span data-p>אור הישר (נשים ב)</span><span data-p>איגרא רמה</span><span data-p>אם יעקב</span><span data-p>אמרי הצבי</span><span data-p>אמרי משה</span><span data-p>אמרי נועם (הגר״א)</span><span data-p>אמת ליעקב</span><span data-p>אסיפת זקנים על סדר קדשים</span><span data-p>אריה דבי עילאי (ש״ס)</span><span data-p>אשי ישראל (שבת)</span><span data-p>אתוון דאורייתא</span><span data-p>באר משה (כריף)</span><span data-p>באר שבע הוריות</span><span data-p>באר שבע הקדמה</span><span data-p>באר שבע חולין</span><span data-p>באר שבע כריתות</span><span data-p>באר שבע סוטה</span><span data-p>באר שבע סנהדרין</span><span data-p>באר שבע תמיד</span><span data-p>בגדי יום טוב</span><span data-p>ביאור מרדכי ברכות</span><span data-p>בינת נבונים</span><span data-p>בית אברהם לנדא</span><span data-p>בית אהרן (ב״מ)</span><span data-p>בית אהרן (ב״ק)</span><span data-p>בית אהרן (כתובות)</span><span data-p>בית אהרן גיטין</span><span data-p>בית יעקב (כתובות)</span><span data-p>בית מאיר ש״ס</span><span data-p>בית פנחס (יבמות, מכות)</span><span data-p>בכורי אביב (רוטנברג)</span><span data-p>בכורי יוסף</span><span data-p>בני סמיכי</span><span data-p>בנפש דוד</span><span data-p>בקע לגולגלת (ש״ס)</span><span data-p>ברוך מרדכי</span><span data-p>ברכת אברהם (ברכות)</span><span data-p>ברכת אהרן</span><span data-p>ברכת מרדכי, טרייסטמן</span><span data-p>ברכת ראש ברכות</span><span data-p>ברכת ראש נזיר</span><span data-p>גאון יעקב עירובין</span><span data-p>גבורת ארי יומא</span><span data-p>גבורת ארי מכות ביצה נזיר</span><span data-p>גבורת ארי תענית</span><span data-p>גליוני הש״ס זרעים</span><span data-p>גליוני הש״ס מועד</span><span data-p>גליוני הש״ס נזיקין</span><span data-p>גליוני הש״ס נשים</span><span data-p>גרש ירחים</span><span data-p>דברי בינה, חלק א</span><span data-p>דברי חן חלק א</span><span data-p>דבש תמר, א (ש״ס)</span><span data-p>דבש תמר, ב (על הרא״ש)</span><span data-p>דבש תמר, ב (רי״ף)</span><span data-p>דור רביעי (חולין)</span><span data-p>דרוש וחידוש א</span><span data-p>דרוש וחידוש ב</span><span>דרכי התלמוד</span><span data-p>האלף לך שלמה (אולינוב)</span><span data-p>הגהות הב״ח</span><span data-p>הגהות וחידושי יעב״ץ על הש״ס</span><span data-p>הגהות חוות יאיר</span><span data-p>הגהות מאלפס ישן</span><span data-p>הדרת בנימין</span><span>הליכות עולם</span><span data-p>המאור</span><span data-p>המקנה</span><span data-p>המקנה, קונטרס אחרון</span><span data-p>העתקת פירוש הרי״ף</span><span data-p>הפלאה על כתובות</span><span data-p>הפלאה שבערכין</span><span data-p>הפלאה, קונטרס אחרון (כתובות)</span><span>הקדמות לתלמוד הבבלי</span><span data-p>הר שפר</span><span data-p>זכר יהוסף</span><span data-p>זכר יהוסף על הש״ס</span><span data-p>זכר ישעיהו חלק ב</span><span data-p>חדושי ר׳ חיים הלוי</span><span data-p>חידוד הלכות על נדה</span><span data-p>חידושי אנשי שם</span><span data-p>חידושי בן יאיר</span><span data-p>חידושי המהרי״ט</span><span data-p>חידושי הרא״ה (כתובות)</span><span data-p>חידושי הרי״מ</span><span data-p>חידושי הרי״ם אבן העזר חלק ג</span><span data-p>חידושי הרי״ם אבן העזר קידושין</span><span data-p>חידושי הרי״ם בבא מציעא</span><span data-p>חידושי הרי״ם בבא קמא</span><span data-p>חידושי הרי״ם גטין</span><span data-p>חידושי הרי״ם חושן משפט</span><span data-p>חידושי הרי״ם כתובות</span><span data-p>חידושי הרי״ם על בבא בתרא</span><span data-p>חידושי הרי״ם קידושין</span><span data-p>חידושי הרי״ם שבועות</span><span data-p>חידושי הריטב״א על גיטין</span><span data-p>חידושי הריטב״א על שבת</span><span data-p>חידושי חתם סופר על חולין</span><span data-p>חידושי מהר״ם חלאווה (פסחים)</span><span data-p>חידושי מהרא״ל על הש״ס</span><span data-p>חידושי מהרי״א על כתובות</span><span data-p>חידושי מהרי״ט אלגאזי על בכורות וחלה</span><span data-p>חידושי ר״י מיגאש בבא בתרא</span><span data-p>חידושי ר״י מיגאש שבועות</span><span data-p>חידושי ר״ן (מיוחס לו) שבת</span><span data-p>חידושי ר״ן בבא מציעא</span><span data-p>חידושי ר״ן מגילה</span><span data-p>חידושי ר״ן עבודה זרה</span><span data-p>חידושי ר״ן ראש השנה</span><span data-p>חלקו של יוסף (ש״ס)</span><span data-p>חנה דוד</span><span data-p>חפץ השם</span><span data-p>טורי אבן</span><span data-p>יגיעות מרדכי חלק ב</span><span data-p>יד דוד על הש״ס</span><span data-p>יד יצחק, ב</span><span data-p>ידי דוד</span><span data-p>יום תרועה</span><span data-p>ילקוט הגרשוני (על הש״ס)</span><span data-p>ים של שלמה על ביצה</span><span data-p>ים של שלמה על גיטין</span><span data-p>ים של שלמה על חולין</span><span data-p>ים של שלמה על יבמות</span><span data-p>ים של שלמה על כתובות</span><span data-p>ים של שלמה על קידושין</span><span data-p>ישר וטוב</span><span data-p>כוס הישועות</span><span data-p>כפות תמרים</span><span data-p>כפי אהרן ש״ס</span><span data-p>כרם יהושע (לאנג)</span><span data-p>כתב סופר גיטין</span><span data-p>כתב סופר חולין</span><span data-p>כתוב שם</span><span data-p>לבוש מרדכי בבא מציעא</span><span data-p>לבוש מרדכי בבא קמא</span><span data-p>לבוש מרדכי גיטין</span><span data-p>לבוש מרדכי על זבחים</span><span data-p>לבוש מרדכי על יבמות</span><span data-p>לבוש מרדכי על מנחות</span><span data-p>לי לישועה (על הש״ס)</span><span data-p>לקח טוב (ענגיל)</span><span data-p>לשון הזהב שבת</span><span data-p>לשמוע בלמודים</span><span data-p>מאורות נתן</span><span>מבוא התלמוד</span><span data-p>מגיני שלמה</span><span data-p>מהר״ם על סנהדרין</span><span data-p>מילי דאגדתא ושו״ת</span><span data-p>מלא הרועים</span><span data-p>מלאכת חושב</span><span data-p>מלחמת השם</span><span data-p>מנחה חריבה</span><span data-p>מנחת נתנאל</span><span data-p>מנחת עני</span><span data-p>מעדני יום טוב על מנחות</span><span data-p>מעיני החכמה</span><span data-p>מראה יחזקאל (חולין)</span><span data-p>משמרות כהונה</span><span data-p>משפטי שמואל-רבינוביץ</span><span data-p>נדרי זריזין חלק ב</span><span data-p>נוסחאות כתב יד על יבמות</span><span data-p>נזר הקודש, בכורות</span><span data-p>נזר הקודש, זבחים</span><span data-p>נזר הקודש, חולין</span><span data-p>נזר הקודש, יומא</span><span data-p>נזר הקודש, מנחות</span><span data-p>נזר הקודש, מעילה</span><span data-p>נזר הקודש, נדה</span><span data-p>נזר הקודש, ערכין</span><span data-p>נזר הקודש, תמיד</span><span data-p>נחלת דוד בבא בתרא</span><span data-p>נחלת דוד בבא מציעא</span><span data-p>נחלת דוד בבא קמא</span><span data-p>נחלת יעקב</span><span data-p>נפש חיה (לנדא)</span><span data-p>נפש חיה על הש״ס</span><span data-p>עבודת לוי</span><span data-p>עבודת עבודה</span><span data-p>עולת שלמה א</span><span data-p>עצמות יוסף על קידושין</span><span data-p>ערוך לנר יבמות</span><span data-p>ערוך לנר סנהדרין</span><span data-p>ערוך לנר ראש השנה</span><span data-p>ערך ש״י (ש״ס)</span><span data-p>עשירית האיפה חלק א</span><span data-p>פורת יוסף</span><span data-p>פסקי תוספות</span><span data-p>פתח הבית</span><span data-p>צאן קדשים</span><span data-p>ציונים לתורה</span><span data-p>צל״ח ביצה</span><span data-p>צל״ח ברכות</span><span data-p>צל״ח סדר מועד</span><span data-p>צל״ח סדר קדשים</span><span data-p>צל״ח פסחים</span><span data-p>קבא דקשייתא</span><span data-p>קובץ הערות</span><span data-p>קרבן נתנאל על יבמות</span><span data-p>קרן אורה ברכות</span><span data-p>קרן אורה הוריות</span><span data-p>קרן אורה זבחים</span><span data-p>קרן אורה יבמות</span><span data-p>קרן אורה מועד קטן</span><span data-p>קרן אורה מנחות</span><span data-p>קרן אורה מעילה</span><span data-p>קרן אורה נדרים</span><span data-p>קרן אורה נזיר</span><span data-p>קרן אורה סוטה</span><span data-p>קרן אורה סנהדרין</span><span data-p>קרן אורה עירובין</span><span data-p>קרן אורה שבת</span><span data-p>קרן אורה תענית</span><span data-p>קרן לדוד (סקלי)</span><span data-p>רא״ש</span><span data-p>ראש יוסף על ביצה</span><span data-p>ראש יוסף על ברכות</span><span data-p>ראש יוסף על חולין</span><span data-p>ראש יוסף על פסחים</span><span data-p>ראשון לציון על ביצה</span><span data-p>ראשון לציון על ברכות</span><span data-p>ראשון לציון על חגיגה</span><span data-p>ראשון לציון על מועד קטן</span><span data-p>ראשון לציון על סוכה</span><span data-p>ראשון לציון על תענית</span><span data-p>ראשית בכורים (בכורות)</span><span data-p>רב ניסים גאון</span><span data-p>רבינו חננאל</span><span data-p>רי״ף</span><span data-p>רש״ש על מנחות</span><span data-p>שאגת אריה (מכות)</span><span data-p>שלמי נדרים</span><span data-p>שמחת יום טוב</span><span data-p>שפת אמת על מועד חלק א</span><span data-p>שפת אמת על קדשים</span><span data-p>שפתי חכמים (ברכות)</span><span data-p>תוספות הרא״ש על ברכות</span><span data-p>תוספות הרא״ש על גיטין</span><span data-p>תוספות הרא״ש על קידושין</span><span data-p>תוספות רבינו י-הודה החסיד (ברכות)</span><span data-p>תוספת יום הכיפורים</span><span data-p>תורת גיטין על מסכת גיטין</span><span data-p>תורת חיים</span><span data-p>תפארת יעקב על גיטין</span><span data-p>תפארת יעקב על חולין</span><span data-p>תפארת מנחם על ש״ס</span><span data-p>תפארת שמואל</span><span data-p>תקנת עזרא (מעילה תיקון חשוב)</span><span data-p>תקנת עזרא (מעילה תנינא)</span><span data-p>תקנת עזרא (מעילה)</span></div></details>
+<details class="shelf"><summary>ירושלמי<span>8 ספרים</span></summary><div class="open"><span data-y>תלמוד ירושלמי</span><span data-p>אור הישר (ירושלמי)</span><span data-p>מתא דירושלים</span><span data-p>נועם ירושלמי (זרעים)</span><span data-p>נועם ירושלמי (מועד)</span><span data-p>נועם ירושלמי (נזיקין)</span><span data-p>נועם ירושלמי (נשים)</span><span data-p>שקל הקדש</span></div></details>
+<details class="shelf"><summary>מדרש<span>33 ספרים</span></summary><div class="open"><span>אגדת בראשית</span><span>בראשית רבה</span><span>הערות ותיקונים</span><span data-p>ילקוט שמעוני על התורה</span><span>מדרש אגדה</span><span>מדרש ילמדנו מתוך ילקוט תלמוד תורה</span><span>מדרש לקח טוב (אהרן משה פאדווא מקרלין)</span><span>מדרש לקח טוב (טוביה בן אליעזר)</span><span>מדרש משלי</span><span>מדרש שכל טוב</span><span>מדרש שמואל</span><span>מדרש תהילים</span><span data-p>מדרש תנאים על ספר דברים</span><span>מדרש תנחומא</span><span>מכילתא דרבי ישמעאל</span><span>מכילתא דרבי שמעון בן יוחאי</span><span>משנת רבי אליעזר</span><span>סדר עולם זוטא</span><span>סדר עולם רבה</span><span>ספר הישר (מדרש)</span><span>ספרא</span><span>ספרי במדבר</span><span data-p>ספרי דאגדתא על מגילת אסתר</span><span>ספרי דברים</span><span>ספרי זוטא</span><span>עין יעקב</span><span>עין יעקב (מאת שמואל צבי גליק)</span><span>פסיקתא דרב כהנא</span><span>פסיקתא רבתי</span><span>פרקי דרבי אליעזר</span><span>תנא דבי אליהו זוטא</span><span>תנא דבי אליהו רבה</span><span>תנחומא בובר</span></div></details>
+<details class="shelf"><summary>הלכה<span>326 ספרים</span></summary><div class="open"><span data-y>משנה תורה לרמב״ם</span><span data-y>שולחן ערוך, אורח חיים</span><span data-y>קיצור שולחן ערוך</span><span data-y>משנה ברורה</span><span data-y>חפץ חיים</span><span data-y>מעין אומר</span><span>אב בחכמה</span><span>אבודרהם</span><span data-p>אבני מילואים על השולחן ערוך, א</span><span data-p>אבני מילואים על השולחן ערוך, ב</span><span data-p>אברהם יגל (על השולחן ערוך)</span><span data-p>אברהם יגל על הרמב״ם</span><span>אגלי טל</span><span>אגרת השבת</span><span>אהבת חסד</span><span data-p>אוצרות יוסף יורה דעה</span><span>אור זרוע</span><span data-p>אורח משפט</span><span>אורים גדולים</span><span>איסור והיתר הארוך</span><span>איסור והיתר לרבנו ירוחם</span><span>איסור והיתר לרש״י</span><span>אלה המצות</span><span data-p>אלפי מנשה (חו״מ)</span><span>אמר שומר</span><span>אמרי בינה אורח חיים</span><span>אמרי בינה חושן משפט</span><span>אמרי בינה יורה דעה</span><span>אפיקי ים חלק א</span><span>ארץ חיים</span><span data-p>ארצות החיים</span><span>באר י-הודה חלק ב</span><span>באר משה</span><span data-p>ביאור מנחם</span><span data-p>ביאור שטיינזלץ, הקדמות למשנה תורה</span><span data-p>בינת אדם</span><span>בירת מגדל עוז</span><span data-p>בית א-ל ב</span><span data-p>בית המלך (בוים)</span><span>בית יהושע (יו״ד)</span><span data-p>בית יעקב (טבשונסקי)</span><span>בית יעקב הלכות כתובות</span><span>בית יצחק, ברירה (סימנים א-טז)</span><span>בית יצחק, ברירה (סימנים יז-מ)</span><span>בית יצחק, קבוע ספיקות</span><span data-p>בית לוי</span><span data-p>בית מאיר אורח חיים</span><span data-p>בית מאיר יורה דעה</span><span>בית נאמן</span><span>בית רידב״ז</span><span>בן איש חי</span><span data-p>בן אריה על משנה תורה, הלכות חמץ ומצה</span><span>בעלי הנפש</span><span>ברוך טעם</span><span data-p>ברכי יוסף</span><span>ברכת המים</span><span>ברכת יהונתן</span><span data-p>גבורות שמונים</span><span>גבורת אנשים</span><span>גדר עולם</span><span data-p>גושפנקא דמלכא (רמב״ם)</span><span>גזע ישי</span><span>גחלי אש</span><span>גנזי מצרים, הלכות ספר תורה</span><span>דבר המלוכה</span><span>דברי גאונים</span><span>דברי דוד</span><span data-p>דברי התורה</span><span data-p>דברי התורה (חו״מ)</span><span>דברי יחזקאל</span><span>דברי שאול חלק לשבעה</span><span data-p>דברי שאול, יוסף דעת, א (יו״ד)</span><span data-p>דברי שאול, יוסף דעת, ב (יו״ד)</span><span data-p>דבש תמר, ב (רמב״ם)</span><span>דינא דגרמי</span><span data-p>דעת תורה יו״ד חלק א</span><span>דרך החיים</span><span data-p>דרך המלך (חוידנובסקי)</span><span>דרך חוקיך</span><span data-p>דרכי תשובה, א</span><span data-p>דרכי תשובה, ב</span><span data-p>דרכי תשובה, ג</span><span data-p>דרכי תשובה, ד</span><span>האגור</span><span data-p>הליכות אליהו (רמב״ם)</span><span data-p>הליכות אליהו (שו״ע)</span><span data-p>הלכה פסוקה (יו״ד), חלק ב</span><span>הלכות ברכות לריטב״א</span><span>הלכות גדולות</span><span>הלכות נדה לרמב״ן</span><span>הרוקח</span><span data-p>השגות הרז״ה על בעלי הנפש</span><span data-p>ויקרא אברהם</span><span>זה הכלל</span><span data-p>זיו המשנה חלק א</span><span data-p>זכותא דאברהם (רמב״ם)</span><span data-p>זכר ישעיהו (רמב״ם)</span><span>זכרו תורת משה</span><span data-p>זכרון יעקב (רמב״ם)</span><span data-p>חבל יוסף (אולם המשפט) חלק ב</span><span data-p>חבל יוסף (חדרי דעה)</span><span data-p>חבל יוסף (חוקי העזרה)</span><span>חופת חתנים</span><span data-p>חושן אהרן</span><span data-p>חידוד הלכה</span><span data-p>חידושי אנשי שם</span><span data-p>חידושי מהרא״ך</span><span data-p>חידושי מהרא״ל על שחיטה וטריפות</span><span data-p>חידושי מהרי״ו וידקר</span><span data-p>חידושים מהגאון בעל מחנה אפרים</span><span>חיי אדם</span><span>חכמת אדם</span><span data-p>חלקו של יוסף (רמב״ם)</span><span>חלקת יוסף</span><span data-p>חמודי דניאל</span><span>טור</span><span>טיב גיטין (מודעי)</span><span data-p>טיב קידושין</span><span>טעמי המנהגים</span><span data-p>יד איתן על משנה תורה, הלכות ביאת מקדש</span><span data-p>יד אליעזר</span><span data-p>יד המלך (לנדא), א</span><span data-p>יד המלך (לנדא), ד</span><span data-p>יד יצחק (רמב״ם)</span><span data-p>יד יצחק, א</span><span>יד מלאכי</span><span data-p>יד שלמה (רמב״ם)</span><span>יהל אור</span><span>יוסף בסדר</span><span>ילקוט הגרשוני (שו״ת, או״ח א)</span><span data-p>ילקוט הגרשוני (שו״ת, או״ח ב)</span><span data-p>ישועות יעקב</span><span data-p>ישועות מלכו על הרמב״ם</span><span data-p>ישמח ישראל (רמב״ם)</span><span>כל בו</span><span>כסף נבחר</span><span>כף אחת</span><span>כף החיים (פלאג׳י)</span><span data-p>כפי אהרן, טור</span><span data-p>כפי אהרן, רמב״ם</span><span data-p>כרוב ממשח</span><span data-p>כתר המלך</span><span data-p>כתר תורה (ר׳ מאיר מברדיצ׳ב) (רמב״ם)</span><span>ל״ו שערים</span><span>לב שומע</span><span data-p>לבוש עיר שושן (חו״מ)</span><span>לדוד אמת</span><span data-p>לחם אבירים</span><span data-p>לי לישועה (על השו״ע)</span><span>ליקוטי מהרי״ח חלק א</span><span>למודי ד׳</span><span>לקוטי הפרדס</span><span>לקט יושר</span><span data-p>לשכת הסופר</span><span>מהר״י מינץ</span><span>מהר״ם שיק תרי״ג מצות</span><span>מהרי״ל (מנהגים)</span><span>מועד לכל חי</span><span>מורה באצבע</span><span>מחזור ויטרי</span><span data-p>מחנה אפרים, א</span><span data-p>מחנה אפרים, ב</span><span data-p>מחנה דן (רמב״ם)</span><span>מחנה ישראל</span><span data-p>מחצית השקל על אורח חיים</span><span>מטה אפרים</span><span>מטה יהונתן (פסח)</span><span>מטה משה</span><span data-p>מלאכת שלמה</span><span data-p>מלבושי יום טוב</span><span data-p>מנחת פתים אבן העזר</span><span data-p>מנחת פתים חושן משפט</span><span>מעשה רב</span><span>מקדש דוד</span><span>מקוה טהרה (קויפמן)</span><span>מקום שנהגו</span><span>מקור ברוך (גינצבורג), חלק ב</span><span data-p>מקור חיים - ב (טור פטדה</span><span data-p>מקור חיים - ג (טור ברקת</span><span data-p>מקור חיים, א</span><span data-p>מקור חיים, ד (טור יהלם)</span><span>מקורי מנהגים</span><span data-p>מרגניתא טבא על ספר המצוות</span><span data-p>מרכבת המשנה (חעלמא), א</span><span data-p>מרכבת המשנה (חעלמא), ב</span><span data-p>משובב נתיבות</span><span>משכן העדות</span><span>משמרת הקודש</span><span data-p>משנה למלך אחרון (הרמב״ם)</span><span data-p>משנה תורה, מסירת תורה שבעל פה</span><span data-p>משנה תורה, מצוות לא תעשה</span><span data-p>משנה תורה, מצוות עשה</span><span data-p>משנה תורה, תוכן החיבור</span><span>משפטי בדיקת הסכין לרבי׳ יונה זצ״ל</span><span data-p>נאם דוד (רמב״ם)</span><span data-p>נחל איתן על משנה תורה, הלכות תפילה וברכת כהנים</span><span data-p>נמוקי אורח חיים</span><span data-p>נתיב מאיר</span><span>סדר ברכות</span><span>סדר היום</span><span data-p>סדר הלכה (רמב״ם)</span><span>סדר טרוייש</span><span data-p>סדרי טהרה</span><span>סידור רש״י</span><span>סנסן ליאיר</span><span>ספר האורה</span><span>ספר החינוך</span><span>ספר המחכים</span><span>ספר המכריע</span><span>ספר המצוות</span><span>ספר המצוות לרס״ג</span><span>ספר העיטור (למברג (לבוב) 1860)</span><span>ספר העיטור (למברג (לבוב) 1860)</span><span>ספר העיתים</span><span>ספר הפרנס</span><span>ספר התרומה</span><span>ספר חסידים</span><span>ספר יראים</span><span>ספר מצוות גדול</span><span>ספר מצוות קטן</span><span>ספר פוע״ה</span><span>עבודת הקדש</span><span>עוד יוסף חי</span><span>עט סופר</span><span data-p>עין מאיר (רמב״ם)</span><span>עיני הכהן</span><span data-p>עיקרי הד״ט (או״ח)</span><span data-p>עיקרי הד״ט אורח חיים</span><span data-p>עלה לתרופה על הלכות דעות פרק ד</span><span>עמק ברכה (פומרנציק)</span><span>עץ הדר</span><span>ערוך השולחן</span><span>ערוך השולחן העתיד</span><span data-p>ערך השולחן אבן העזר</span><span data-p>ערך השולחן חושן משפט</span><span data-p>ערך ש״י (אבהע״ז)</span><span data-p>ערך ש״י (או״ח)</span><span data-p>ערך ש״י (חו״מ)</span><span>פועל צדק</span><span>פניני הלכה</span><span>פסקי חלה</span><span>פרדס הגדול</span><span data-p>פרי מגדים</span><span data-p>פתח הבית (רמב״ם)</span><span>פתיל תכלת (ליינר)</span><span>צוואת רבי יהודה החסיד</span><span>צפורן שמיר</span><span data-p>קדושת יום טוב (ליפמן)</span><span>קהלת יעקב (ליסא)</span><span>קונטרס הספקות</span><span>קונטרס השמיטה</span><span data-p>קונטרס זיקה</span><span>קיצור ספר חרדים</span><span>קסת הסופר</span><span>קרן אורה דיני טריפות</span><span>קשר גודל</span><span data-p>ראשון לציון על שולחן ערוך</span><span>שאילתות דרב אחאי גאון</span><span>שב שמעתתא</span><span>שבלי הלקט</span><span>שדה מגרש</span><span>שדי חמד אסיפת דינים אותיות ד-ז</span><span>שדי חמד אסיפת דינים אותייות א-ג</span><span>שדי חמד אסיפת דינים חול המועד</span><span>שדי חמד אסיפת דינים חמץ ומצה (ורשה 1896)</span><span>שדי חמד אסיפת דינים חמץ ומצה (ורשה 1898)</span><span>שדי חמד אסיפת דינים חנוכה</span><span>שדי חמד אסיפת דינים חתן וכלה וחופה</span><span>שדי חמד אסיפת דינים יום הכיפורים</span><span>שדי חמד אסיפת דינים מילה</span><span>שדי חמד אסיפת דינים מערכות טיבולו במשקה טבילת נדה</span><span>שדי חמד אסיפת דינים מערכת חדש</span><span>שדי חמד אסיפת דינים מערכת חזקה במצות</span><span>שדי חמד אסיפת דינים מערכת חירופין</span><span>שדי חמד אסיפת דינים מערכת חלב של נכרי</span><span>שדי חמד אסיפת דינים מערכת חליצה</span><span>שדי חמד אסיפת דינים מערכת חריף</span><span>שדי חמד אסיפת דינים מערכת יין נסך</span><span>שדי חמד אסיפת דינים מערכת סוכה</span><span>שדי חמד אסיפת דינים מערכת פורים</span><span>שדי חמד אסיפת דינים ראש השנה</span><span>שדי חמד באר בשדי</span><span>שדי חמד דברי חכמים</span><span>שדי חמד דברי חכמים שו״ת</span><span>שדי חמד פאת השדה מערכות ב-ד</span><span>שדי חמד פאת השדה מערכת א</span><span>שדי חמד פאת השדה מערכת ה</span><span>שדי חמד קונטרס הכללים מערכות ג-ה</span><span>שדי חמד קונטרס הכללים מערכות ו-י</span><span>שדי חמד קונטרס הכללים מערכות מ-נ</span><span>שדי חמד קונטרס הכללים מערכות ס-ת</span><span>שדי חמד קונטרס הכללים מערכת א</span><span>שדי חמד קונטרס הכללים מערכת ב</span><span>שדי חמד קונטרס הכללים מערכת כ</span><span>שדי חמד קונטרס הכללים מערכת ל</span><span>שדי חמד קונטרס כללי הפוסקים</span><span data-p>שולחן המלך על הרמב״ם</span><span>שולחן ערוך</span><span>שולחן ערוך הרב</span><span>שומר ישראל</span><span>שושנת העמקים</span><span>שיח השדה (פרומר)</span><span>שלחן של ארבע</span><span data-p>שלחנו של אברהם</span><span data-p>שלמי ירוחם</span><span>שמלה חדשה</span><span>שער המים הארוך</span><span>שער המים הקצר</span><span data-p>שער המשפט חלק א</span><span>שערי אפרים</span><span>שערי ישר</span><span data-p>שערי תורה</span><span data-p>תבונה</span><span>תורת האדם</span><span>תורת הבית הארוך</span><span>תורת הבית הקצר</span><span data-p>תפארת בנים (על הרמב״ם)</span><span data-p>תפארת יעקב (חו״מ א)</span><span data-p>תפארת יעקב (חו״מ ב)</span><span data-p>תפארת יעקב אבן העזר גיטין</span><span data-p>תפארת יעקב אבן העזר קידושין</span><span data-p>תפארת יעקב יורה דעה שחיטה וטריפות</span><span data-p>תפארת מנחם על הרמב״ם</span><span>תקפו כהן</span><span>תשב״ץ קטן</span><span>תשובות רפואיות</span></div></details>
+<details class="shelf"><summary>שו״ת<span>388 ספרים</span></summary><div class="open"><span>אבן הראשה</span><span>אבן שתיה</span><span>אבני האפוד (סופיה 1913)</span><span>אבני האפוד (סופיה 1913)</span><span>אבני חפץ</span><span>אבני נזר אבן העזר</span><span>אבני נזר אורח חיים</span><span>אבני נזר חושן משפט</span><span>אבני נזר יורה דעה</span><span>אבני צדק (פנט)</span><span>אבני שיש</span><span>אבקת רוכל</span><span>אגודת אזוב אורח חיים</span><span>אגודת אזוב יורה דעה</span><span>אגודת אזוב מדברי</span><span>אגרת רב שרירא גאון</span><span>אדמת קודש</span><span>אהל אברהם</span><span>אהל משה (קצנלבוגן)</span><span>אוהב משפט חלק א</span><span>אור גדול</span><span>אור המאיר</span><span>אזני יהושע</span><span>אחיעזר (אבהע״ז)</span><span>אחיעזר (יו״ד)</span><span>אחיעזר, חלק ג</span><span>איגרות הרמב״ם</span><span>איתן האזרחי</span><span>אמונת שמואל</span><span>אמרי אש חלק ב</span><span>אמרי בינה</span><span>אמרי בינה (שו״ת)</span><span>אמרי דוד</span><span>אמרי יושר</span><span>אמרי כהן</span><span>אמרי שפר (לנדא)</span><span>אמרי שפר (קלצ׳קין)</span><span>אמת מארץ (דוויק)</span><span>אספת גאונים</span><span>ארץ צבי (פרומר) א</span><span>ארצות י-הודה</span><span>אשר לשלמה</span><span>באר חיים מרדכי</span><span>באר יצחק</span><span>באר יצחק אבן העזר</span><span>באר יצחק אורח חיים</span><span>באר יצחק חושן משפט</span><span>באר יצחק יורה דעה</span><span>באר מרדכי</span><span>באר משה (דנשבסקי) א</span><span>באר משה (דנשבסקי) ב</span><span>באר שבע</span><span>בדי הארון - שביעית</span><span>בית אליקום</span><span>בית אפרים אבן העזר</span><span>בית אפרים אורח חיים</span><span>בית אפרים חושן משפט</span><span>בית אפרים יורה דעה</span><span>בית דוד (שו״ת)</span><span>בית היוצר חלק א</span><span>בית הלוי</span><span>בית יחזקאל (מיכלסון)</span><span>בית יצחק (יו״ד א)</span><span>בית יצחק (יו״ד ב)</span><span>בית יצחק אבן העזר</span><span>בית יצחק אורח חיים</span><span>בית יצחק חושן משפט</span><span>בית שלמה (או״ח)</span><span>בית שלמה (יו״ד</span><span>בית שערים (או״ח)</span><span>בית שערים (יו״ד א)</span><span>בית שערים (יו״ד ב)</span><span>בכורי שלמה חלק א</span><span>בן ימין</span><span>בן פורת</span><span>בני יוסף (קריו)</span><span>בנין דוד א</span><span>בנין עולם</span><span>בנין ציון</span><span>בנין ציון החדשות</span><span>בנין של שמחה</span><span>בקע לגולגולת (שו״ת)</span><span>ברית יעקב</span><span>ברכת אברהם</span><span>ברכת אברהם (יענר)</span><span>ברכת כהן</span><span>ברכת רצ״ה</span><span>בשמים ראש</span><span>גבעת הלבונה</span><span>גבעת פנחס</span><span>גדולת מרדכי</span><span>גושפנקא דמלכא (ש״ס)</span><span>גליא מסכת</span><span>דבר אברהם, א</span><span>דבר אברהם, ב</span><span>דבר אברהם, ג</span><span>דבר אליהו (קלאצקין)</span><span>דבר משה א</span><span>דבר שמואל</span><span>דברי חיים</span><span>דברי ישעיה</span><span>דברי יששכר</span><span>דברי מלכיאל א</span><span>דברי מלכיאל ב</span><span>דברי מלכיאל ג</span><span>דברי מלכיאל ד</span><span>דברי מלכיאל ה</span><span>דברי מרדכי (לוריא)</span><span>דברי נחמיה אבן נזר</span><span>דברי נחמיה אורח חיים</span><span>דברי נחמיה יורה דעה</span><span>דברי פנחס</span><span>דברי ריבות</span><span>די השב (שו״ת)</span><span>דעת מרדכי א</span><span>דרכי שלום</span><span>האלף לך שלמה</span><span>הגהות שו״ת רבינו משולם איגרא</span><span>הליכות אליהו (קליסינקר)</span><span>הלכות קטנות</span><span>הלכות קטנות א</span><span>הלכות קטנות ב</span><span>הרי בשמים</span><span>השיב משה אבן העזר</span><span>השיב משה אורח חיים</span><span>השיב משה חושן משפט</span><span>השיב משה יורה דעה</span><span>התעוררות תשובה</span><span>ויאמר יצחק חלק א</span><span>וידבר דוד</span><span>ויוסף אברהם</span><span>ומצור דבש</span><span>זית רענן</span><span>זכרון י-הודה (גרינוולד) חלק א</span><span>זכרון יהונתן, חלק א</span><span>זקן אהרן</span><span>זרע אברהם</span><span>זרע חיים</span><span>חבלים בנעימים</span><span>חבצלת השרון (תנינא)</span><span>חבצלת השרון, חלק ב</span><span>חדות יעקב, חלק א</span><span>חוות יאיר</span><span>חוט המשולש חלק א׳</span><span>חוט המשולש חלק ב׳</span><span>חוט המשולש חלק ג׳</span><span>חוט השני</span><span>חזה התנופה</span><span>חזון נחום</span><span>חיי אריה</span><span>חיים ביד</span><span>חיים וחסד חלק א</span><span>חיים שאל</span><span>חמדת שלמה</span><span>טוב טעם ודעת</span><span>טוב עין</span><span>יד אליהו (הנליש)</span><span>יד יוסף</span><span>יהודה יעלה אבן העזר וחושן משפט</span><span>יהודה יעלה אורח חיים</span><span>יין הטוב</span><span>יריעות שלמה יורה דעה חלק א</span><span>יש מאין</span><span>ישועות מלכו</span><span>כוכב מיעקב (וויידנפלד)</span><span>כרך של רומי</span><span>כרם שלמה (קוטלר) - או״ח</span><span>כתב סופר אבן העזר</span><span>כתב סופר אורח חיים</span><span>כתב סופר חושן משפט</span><span>כתב סופר יורה דעה</span><span>לב חיים (פלג׳י) חלק ב</span><span>לבב דוד</span><span data-p>לבושי מרדכי על אבן העזר מהדורא תנינא</span><span data-p>לבושי מרדכי על אורח חיים (בודפשט 1913)</span><span data-p>לבושי מרדכי על אורח חיים (טולצ&#39;ה 1912)</span><span data-p>לבושי מרדכי על חושן משפט (טולצ&#39;ה 1912)</span><span data-p>לבושי מרדכי על חושן משפט (טולצ&#39;ה 1913)</span><span data-p>לבושי מרדכי על יורה דעה (בודפשט 1913)</span><span data-p>לבושי מרדכי על יורה דעה (טולצ&#39;ה 1913)</span><span>לבושי מרדכי, חלק ד (שו״ע)</span><span>לדובר מישרים</span><span>לחם רב</span><span>לַכְּלָל וְלַפְּרָט</span><span>מהר״ף</span><span>מוצל מאש (ר׳ יעקב אלפנדרי)</span><span>מור ואהלות</span><span>מחנה חיים אבן העזר</span><span>מחנה חיים אורח חיים</span><span>מחנה חיים חושן משפט חלק ב</span><span>מחנה חיים חלק א</span><span>מחנה חיים יורה דעה</span><span>מלמד להועיל חלק א</span><span>מלמד להועיל חלק ב</span><span>מלמד להועיל חלק ג</span><span>מנחת אלעזר</span><span>מנחת ברוך (אמרי חיים)</span><span>מנחת י-הודה, חלק ג (אבהע״ז)</span><span>מנחת יחיאל, חלק א</span><span>מעיל צדקה</span><span>מפי אהרן</span><span>מצות כהונה</span><span>מצפה אריה</span><span>מצפה אריה תנינא</span><span>מר ואהלות</span><span>מרחשת</span><span>משאת בנימין</span><span>משיב דבר</span><span>משיבת נפש</span><span data-p>משיבת נפש על אורח חיים, יורה דעה ואבן העזר</span><span>משכנות הרועים</span><span>משכנות יעקב</span><span>משנה שכיר חלק א</span><span>משפטי עוזיאל</span><span>משפטים ישרים</span><span>נאות יעקב</span><span>נאות יעקב</span><span>נודע ביהודה מהדורא קמא</span><span>נודע ביהודה מהדורא תנינא</span><span>נושא האפוד</span><span>נחל יצחק</span><span>נחלת אבות</span><span>נחלת ברוך</span><span>נחלת יהושע</span><span>נחלת שבעה</span><span>נחלת שמעון (זרחי)</span><span>נפש חיה (אבהע״ז)</span><span>נפש חיה (או״ח)</span><span>נפש חיה (יו״ד)</span><span>נשאל דוד (שו״ת)</span><span>ספר התשב״ץ</span><span>עבודת הגרשוני</span><span>עדות ביעקב</span><span>עונג יום טוב</span><span>עטרת חכמים</span><span>עין המים</span><span>עין יצחק</span><span>עמודי אור</span><span>עמודי אש</span><span>עמודי אש קונטרס עמודי ירושלים</span><span>עמק יהושע</span><span>עמק שאלה</span><span>עצי ברושים</span><span>ערוגת הבושם (או״ח)</span><span>ערוגת הבושם (יו״ד, א)</span><span>ערוגת הבושם (יו״ד, ב)</span><span>פי אריה</span><span>פני חיים</span><span>פני יצחק</span><span>פנים מאירות</span><span>פרחי כהונה</span><span>פרי הארץ (שו״ת) חלק ג</span><span>פרי השדה ד</span><span>פרי יצחק</span><span>פתחי שערים</span><span>צדקה ומשפט חלק א</span><span>ציץ הקודש חלק א</span><span>צמח צדק (לובאוויטש) אבן העזר</span><span>צמח צדק (לובאוויטש) אורח חיים חלק א</span><span>צמח צדק (לובאוויטש) יורה דעה</span><span>צמח צדק הקדמון</span><span>צרור החיים (לונשטם)</span><span>קהלת יעקב (ברוכין)</span><span>קרית חנה דוד</span><span>קרני רא״ם</span><span>ראשית בכורים</span><span>רבי צבי הירש בוצ׳קו</span><span>רדב״ז</span><span>רשב״א</span><span>שאגת אריה</span><span>שאגת אריה החדשות</span><span>שאול שאל</span><span>שאילת יעב״ץ</span><span>שאלות ותשובות מן השמים</span><span>שאלות ותשובות רמ״א</span><span>שארית יוסף</span><span>שארית יעקב (דניזון), חלק א</span><span>שבות יעקב</span><span>שבט סופר</span><span>שו״ת אבני מילואים</span><span>שו״ת אהל משה</span><span>שו״ת אריה דבי עילאי</span><span>שו״ת ביכורי אברהם</span><span>שו״ת במראה הבזק</span><span>שו״ת בני בנים</span><span>שו״ת בנין דוד</span><span>שו״ת ברוך השם</span><span>שו״ת ברית עולם</span><span>שו״ת האדמו״ר הזקן</span><span>שו״ת הב״ח</span><span>שו״ת המבי״ט</span><span>שו״ת הר״ן</span><span>שו״ת הרא״ם</span><span>שו״ת הרד״ד אבן העזר א</span><span>שו״ת הרד״ד אורח חיים א</span><span>שו״ת הרי״ף</span><span>שו״ת זכרון י-הודה</span><span>שו״ת זרע אברהם</span><span>שו״ת חדושי הרי״ם</span><span>שו״ת חידושי הרי״מ</span><span>שו״ת חתם סופר</span><span>שו״ת כרך של רומי</span><span>שו״ת לבוש מרדכי</span><span>שו״ת מבעל טיב גיטין, חלק א</span><span>שו״ת מהר״י אשכנזי</span><span>שו״ת מהר״י בן לב, חלק ב</span><span>שו״ת מהר״י ברונא</span><span>שו״ת מהר״ם אלשיך</span><span>שו״ת מהר״ם אלשקר</span><span>שו״ת מהר״ם בן חביב</span><span>שו״ת מהר״ם מינץ</span><span>שו״ת מהר״ם פדואה</span><span>שו״ת מהר״ם פדוואה</span><span>שו״ת מהר״ם שיק אבן העזר</span><span>שו״ת מהר״ם שיק אורח חיים</span><span>שו״ת מהר״ם שיק חושן משפט</span><span>שו״ת מהר״ם שיק יורה דעה</span><span>שו״ת מהר״ש</span><span>שו״ת מהר״ש אלפנדרי</span><span>שו״ת מהרא״ל</span><span>שו״ת מהרא״פ</span><span>שו״ת מהרא״ש</span><span>שו״ת מהרי״א הלוי</span><span>שו״ת מהרי״ט</span><span>שו״ת מהרי״ל</span><span>שו״ת מהרי״ק</span><span>שו״ת מהרש״ם</span><span>שו״ת מהרשד״ם</span><span>שו״ת מנחת שי, חלק ב</span><span>שו״ת קהילת יעקב</span><span>שו״ת ר׳ משולם איגרא</span><span>שו״ת ר״י מיגאש</span><span>שו״ת רב פעלים</span><span>שו״ת רב״ז אורח חיים</span><span>שו״ת רב״ז יורה דעה</span><span>שו״ת רבי בצלאל אשכנזי</span><span>שו״ת רבי עקיבא איגר</span><span>שו״ת רבי עקיבא איגר החדשות</span><span>שו״ת רבי עקיבא איגר תנינא</span><span>שו״ת רד״ך</span><span>שו״ת רדב״ז</span><span>שו״ת רשב״ן (או״ח)</span><span>שואל ומשיב</span><span>שואל ונשאל חלק א</span><span>שופריה דיעקב</span><span>שלל דוד</span><span>שמחה לאיש</span><span>שער אפרים</span><span>שער יהושע</span><span>שערי בנימין</span><span>שערי עזרה</span><span>שתי הלחם</span><span>תבואות השדה</span><span>תורת אליקום</span><span>תורת חסד</span><span>תורת נתנאל</span><span>תורתן של ראשונים</span><span>תירוש ויצהר (שו״ת)</span><span>תעלומות לב (שו״ת)</span><span>תפארת שמואל (רבי יעקב שמואל)</span><span>תרומת הדשן</span><span>תרומת יד</span><span>תשובה מאהבה חלק א</span><span>תשובה שלמה אורח חיים יורה דעה מהדורא תנינא</span><span>תשובה שלמה, א</span><span>תשובה שלמה, ב</span><span>תשובות בית חדש</span><span>תשובות הגאונים</span><span>תשובות הגאונים – מוסאפיה</span><span>תשובות הגאונים (הרכבי)</span><span>תשובות הגאונים (שערי תשובה)</span><span>תשובות הר״י מיגאש</span><span>תשובות הרא״ם</span><span>תשובות הרא״ש</span><span>תשובות הריב״ש</span><span>תשובות הרמב״ם</span><span>תשובות מהר״ח אור זרוע</span><span>תשובות מהר״ם</span><span>תשובות מהרי״ם</span><span>תשובות מהרש״ל</span><span>תשובות רבי עקיבא איגר</span><span>תשובות רבי עקיבא איגר החדשות</span><span>תשובות רבי עקיבא איגר תניינא</span><span>תשובת הגאונים (מהר״ל יעקב בן הרב יצחק הלוי פולק)</span><span>תשובת ריב״א (אונגר), חלק א</span><span>תשובת שמואל</span><span>תשורת ש״י (סיגט 1905)</span><span>תשורת ש״י (סיגט 1905)</span></div></details>
+<details class="shelf"><summary>קבלה<span>64 ספרים</span></summary><div class="open"><span data-y>ספר הזוהר</span><span>אדיר במרום</span><span>אור נערב</span><span>אילימה</span><span>אמונת חכמים</span><span data-p>ביאור הגר״א על ספרא דצניעותא</span><span>ביאור עשר ספירות</span><span>בנין שמואל</span><span>ברית מנוחה</span><span>גלגולי נשמות</span><span>דרך עץ חיים (רמח״ל)</span><span>וילקט יוסף</span><span>זוהר חדש</span><span>חסד לאברהם</span><span>יהל אור (הגר״א)</span><span>יונת אלם</span><span>יושר לבב</span><span>ילקוט דוד, באוהל דוד</span><span>כללי התחלת החכמה</span><span>כפי אהרן, א</span><span>כפי אהרן, ב</span><span data-p>כתם פז על ספר הזהר</span><span>ליקוטי שושנים</span><span>מאמר החכמה</span><span>מבוא שערים</span><span>מגיד מישרים</span><span data-p>מגלה עמוקות על פרשת ואתחנן</span><span>מגן וצינה</span><span data-p>מעשה רוקח על המשנה</span><span data-p>נפש דוד על ספר הזהר</span><span>סימנא דחיי</span><span>ספר הבהיר</span><span>ספר הקנה</span><span>ספר יצירה</span><span>ספר יצירה נוסח הגר״א</span><span>ספר קרניים עם דן ידין, קרן הצבי ופרשת אליעזר</span><span>עמוד העבודה</span><span>עמודיה שבעה</span><span>עץ חיים</span><span>עשרה פרקים להרמח׳׳ל</span><span>פנות המרכבה</span><span>פרדס רמונים</span><span>פרי עץ הדר</span><span>פרי עץ חיים</span><span>ציצים ופרחים</span><span>קיצור ראשית חכמה</span><span>קל״ח פתחי חכמה</span><span>ראשית חכמה</span><span>רפואה למכה</span><span data-p>רקנאטי על התורה</span><span>שובי שובי השולמית</span><span>שומר אמונים</span><span>שער הגלגולים</span><span>שער ההקדמות</span><span>שער הכוונות</span><span>שער המצוות</span><span>שער הפסוקים</span><span>שער מאמרי רז״ל</span><span>שער מאמרי רשב״י</span><span>שער רוח הקודש</span><span>שערי אורה</span><span>שערי קדושה</span><span>תולעת יעקב</span><span>תקוני הזהר</span></div></details>
+<details class="shelf"><summary>חסידות<span>136 ספרים</span></summary><div class="open"><span data-y>תניא</span><span>אבני צדק (טייטלבאום), חלק ב</span><span>אגרא דכלה</span><span>אוהב ישראל</span><span>אוצר המלך</span><span>אור המאיר</span><span>אור המאיר במדבר</span><span>אור המאיר בראשית</span><span>אור המאיר דברים</span><span>אור המאיר ויקרא</span><span>אור המאיר שמות</span><span>אור זרוע לצדיק</span><span>אור לשמים</span><span>אורח לחיים</span><span>אלפי מנשה (עה״ת)</span><span>אמרי צדיקים</span><span>ארץ החיים</span><span>אשכולות הגפן</span><span>בית אהרן</span><span>בן פורת יוסף</span><span>בני יששכר</span><span>בני מחשבה טובה</span><span data-p>בעל שם טוב על התורה</span><span>בפרדס החסידות והקבלה</span><span>בת עין</span><span>גנזי יוסף</span><span>דברי אמת</span><span>דברי חלומות</span><span>דברי יהושע (פריידין)</span><span>דברי סופרים</span><span>דברי צבי</span><span>דגל מחנה אפרים</span><span>דובר צדק</span><span>דרך אמת (משולם פייבוש מזבריזא)</span><span>דרך מצותיך</span><span>דרך פקודיך</span><span>דרכי ישרים</span><span>דרכי צדק</span><span>הכשרת האברכים</span><span>השתפכות הנפש</span><span>והיה ברכה</span><span>זכרון זאת (לובלין)</span><span>זמרת הארץ</span><span>זרע קודש</span><span data-p>חידושי הרי״מ על התורה</span><span>חיי מוהר״ן</span><span>חיים וחסד</span><span>חנה אריאל במדבר</span><span>חנה אריאל בראשית</span><span>חנה אריאל דברים</span><span>חנה אריאל ויקרא</span><span>חנה אריאל שמות</span><span>יושר דברי אמת</span><span>ייטב לב במדבר</span><span>ייטב לב בראשית</span><span>ייטב לב דברים</span><span>ייטב לב ויקרא</span><span>ייטב לב שמות</span><span>יקר מפז</span><span>יקרא דשבתא</span><span>ישמח משה</span><span>ישמח משה</span><span data-p>ישמח משה על נ״ך</span><span>ישראל קדושים</span><span>כליל תפארת ד</span><span>כתבי קודש</span><span>כתר שם טוב</span><span>ליקוטי הלכות</span><span>ליקוטי מאמרים</span><span data-p>ליקוטי מהרי״ל על בראשית שמות</span><span data-p>ליקוטי מהרי״ל על ויקרא במדבר דברים</span><span data-p>ליקוטי מהרי״ל על כתובות וקידושין</span><span>ליקוטי מוהר״ן</span><span>ליקוטי עצות</span><span>ליקוטי תפילות</span><span>לקוטי תורה</span><span>מאור ושמש</span><span>מאור עינים</span><span>מבוא השערים</span><span>מגיד דבריו ליעקב</span><span>מגן אבות</span><span>מדרש פנחס</span><span>מחשבות חרוץ</span><span>מי השלוח</span><span>מנחם ציון</span><span data-p>מקור מים חיים על בעל שם טוב</span><span>משיב צדק</span><span>משיבת נפש (ברסלב)</span><span>נאות דשא</span><span>נועם אלימלך</span><span>סוד ישרים</span><span>סיפורי מעשיות</span><span>ספר ההשתטחות</span><span>ספר הזכרונות</span><span>ספר המדות</span><span>ספר ליקוטי מאמרים</span><span>עבודת ישראל</span><span>עטרת מנחם</span><span>עלים לתרופה</span><span>עצות ישרות</span><span data-p>עצי חיים על התורה</span><span data-p>עצי חיים על מועדים</span><span>ערבי נחל</span><span>עת האוכל</span><span>פוקד עקרים</span><span>פרי הארץ</span><span>פרי חיים (הגדה)</span><span>פרי צדיק</span><span>פרפראות לחכמה</span><span>צדקת הצדיק</span><span>צו וזרוז</span><span>צוואת הריב״ש</span><span>צמח דוד (זבלטוב)</span><span>צפנת פענח</span><span>קב חן</span><span>קדושת יום טוב, חלק א</span><span>קדושת לוי</span><span>קהלת משה</span><span>קומץ המנחה</span><span>קיצור מחברת הקודש</span><span>רסיסי לילה</span><span>שבחי הבעש״ט</span><span>שיחות הר״ן</span><span>שיחת מלאכי השרת</span><span>שיחת שדים</span><span>שם משמואל</span><span>שמות הצדיקים</span><span>שערי היחוד ואמונה</span><span>שערי עבודה</span><span>שפת אמת</span><span>תולדות יעקב יוסף</span><span>תורה אור</span><span>תורת אמת</span><span>תפארת עוזיאל</span><span>תפארת שלמה</span><span>תקנת השבין</span></div></details>
+<details class="shelf"><summary>מחשבת ישראל<span>66 ספרים</span></summary><div class="open"><span>אגרות צפון</span><span>אגרת אל עשרת השבטים</span><span>אדם מן האדמה</span><span>אור ה׳</span><span>אורות</span><span>אורות הקודש</span><span>אורות התורה</span><span>אורות התשובה</span><span>אם הבנים שמחה</span><span>אמונה ובטחון</span><span>אמרי בינה</span><span>באר הגולה</span><span>בית אלהים</span><span>גבורות השם</span><span>דעת תבונות</span><span>דרוש חדושי הלבנה</span><span data-p>דרוש על התורה</span><span>דרך ה׳</span><span>דרכה של תורה</span><span>דרכי משה (עמיאל)</span><span>דרשות אל עמי</span><span>דרשות הר״ן</span><span>דרשות מהר׳׳ל</span><span>דרשת שבת הגדול</span><span>האמונות והדעות</span><span>הגיונות אל עמי</span><span>הכוזרי</span><span>המידות לחקר ההלכה</span><span>הצדק הסוציאלי והצדק המשפטי והמוסרי שלנו</span><span>חובות הלבבות</span><span>חורב</span><span>יסוד מורא וסוד תורה</span><span>לנבוכי התקופה</span><span>מאמר הדור</span><span>מאמר העיקרים</span><span>מגילת איבה</span><span>מדבר שור</span><span>מדרש האתמרי</span><span>מדרש תלפיות</span><span>מוסר אביך</span><span>מורה נבוכים</span><span>מטה דן, כוזרי שני</span><span>מידות הראי״ה</span><span>מילות הגיון</span><span>מלחמות השם</span><span>מנחת קנאות</span><span>נפש החיים</span><span>נצח ישראל</span><span>נר מצוה</span><span>נשמת חיים</span><span>נתיבות עולם</span><span>ספר ההגיון</span><span>ספר המליצה</span><span>ספר העקרים</span><span>עטרת זקנים</span><span>עקידת יצחק</span><span data-p>פירושים והערות מהרב יהושע הרטמן על אור חדש</span><span>פרשת דרכים</span><span>צורת בית המקדש</span><span>קול דודי דופק</span><span>קול התור</span><span>שאר ישראל</span><span>שמונה פרקים</span><span>שער כבוד ה׳</span><span>תורת העולה</span><span>תפארת ישראל</span></div></details>
+<details class="shelf"><summary>מוסר<span>45 ספרים</span></summary><div class="open"><span>אגרת הגר״א</span><span>אגרת הרמב״ן</span><span>אגרת הרמב״ן לבנו</span><span>אגרת התשובה</span><span>אור הצפון</span><span>אור ישראל</span><span>אור רש״ז</span><span>אורחות חיים להרא״ש</span><span>אורחות צדיקים</span><span>אלפא ביתא</span><span>אלפי מנשה חלק א</span><span>בחינת עולם</span><span>בית א-להים (מבי״ט)</span><span>האמונה והבטחון</span><span>חובת התלמידים</span><span>יסוד היראה</span><span>יסוד התשובה</span><span>יסוד ושורש העבודה</span><span>יערות דבש חלק א</span><span>יערות דבש חלק ב</span><span>כד הקמח</span><span>מאמר מזכה הרבים</span><span>מאמר תורת הבית</span><span>מבחר הפנינים</span><span>מנורת המאור</span><span>מסילת ישרים</span><span>מעלות המדות</span><span>מפעלות אלוקים</span><span>מרבה תבונה</span><span>סבא אליהו</span><span>ספר הגן ודרך משה</span><span>ספר הישר</span><span>ספר חרדים</span><span>פלא יועץ</span><span>צרור החיים (פרקים ז-י)</span><span>קב הישר</span><span>קול החיים</span><span>ראש אמנה</span><span>שבט מוסר</span><span>שיחות עבודת לוי</span><span>שני לוחות הברית</span><span>שער הגמול - רמב׳׳ן</span><span>שערי תשובה</span><span data-p>שקל הקדש</span><span>תומר דבורה</span></div></details>
+<details class="shelf"><summary>דרשות<span>48 ספרים</span></summary><div class="open"><span>אבי הנחל</span><span>אבן שהם</span><span>אהבת דוד (מאירוביץ׳)</span><span>אהבת עולם</span><span>אהבת ציון</span><span>אהל יעקב</span><span>אור לישרים</span><span>אורח לחיים (לונטשיץ)</span><span>איש אמונים</span><span>אמרי בינה דרושים</span><span>אמרי שמואל א</span><span>אמרי שמואל ב</span><span>ארצות השלום</span><span>בינה לעיתים</span><span>בית דוד (דרשות)</span><span>גבורות שלמה</span><span>גושפנקא דמלכא דרשות</span><span>גנת ביתן</span><span>דברי יוסף</span><span>דברי שאול (דרשות)</span><span>דרושי הצל״ח</span><span>הין צדק</span><span>המדרש והמעשה במדבר</span><span>המדרש והמעשה בראשית</span><span>המדרש והמעשה דברים</span><span>המדרש והמעשה ויקרא</span><span>המדרש והמעשה שמות</span><span>הקשורים ליעקב ד, פסח גדול</span><span>זקן אהרן (פריד)</span><span>זקן אהרן (קורץ)</span><span>זרע יעקב</span><span>חיים עד העולם</span><span>חינוך בית י-הודה</span><span>חצי יהונתן</span><span>יגל יעקב</span><span>יערות דבש, א</span><span>יערות דבש, ב</span><span>כרם יהושע (וולרשטיין)</span><span>כרם שלמה</span><span>מלמד התלמידים</span><span>מצח אהרן חלק א</span><span>משמרת אלעזר</span><span>נחלי מים</span><span>עוללות אפרים</span><span>קשת יהונתן</span><span>ראה מעשה</span><span>שלום דוד חלק א</span><span>שפתי דעת</span></div></details>
+<details class="shelf"><summary>תפילה<span>34 ספרים</span></summary><div class="open"><span>אזהרות לרבי שלמה אבן גבירול</span><span>ברית אברהם</span><span>הגדה של פסח</span><span>ידיד נפש</span><span>כתר מלכות</span><span>לְכָה דוֹדִי</span><span>לשון חכמים</span><span>מחזור אשכנז לראש השנה</span><span>מחזור יום כיפור עדות המזרח</span><span>מחזור ליום כיפור - אשכנז</span><span>מחזור לראש השנה - אשכנז</span><span>מחזור לשלוש רגלים ומועדים עדות המזרח</span><span>מחזור קורן ליום הכיפורים; אשכנז</span><span>מחזור קורן לראש השנה; אשכנז</span><span>מחזור ראש השנה עדות המזרח</span><span>מעבר יבק</span><span>מענה לשון חב״ד</span><span>סדר חמש תעניות עדות המזרח</span><span>סדר מעמדות</span><span>סידור אשכנז</span><span>סידור כמנהג איטליאני</span><span>סידור נוסח עדות המזרח</span><span>סידור נוסח תימן בלדי (חלקי)</span><span>סידור ספרד</span><span>סידור ספרד לימות החול</span><span>סידור ספרד לשבת</span><span>סידור קורן השלם; אשכנז</span><span>סליחות נוסח אשכנז ליטא</span><span>סליחות נוסח ליטא עברי אנגלי</span><span>סליחות נוסח עדות המזרח</span><span>סליחות נוסח פולין</span><span>פרק שירה</span><span>קינות לתשעה באב (אשכנז)</span><span>שלום עליכם</span></div></details>
+<details class="shelf"><summary>מילונים וספרי עזר<span>13 ספרים</span></summary><div class="open"><span>דבש לפי</span><span>הגהות מנחם ציון</span><span>הגהות שארית ציון</span><span>מדבר קדמות</span><span>מחברת מנחם</span><span>ספר הבחור</span><span>ספר הערוך</span><span>ספר זכרון</span><span>ספר מכלול</span><span>עין זוכר</span><span>שם הגדולים, מערכת ספרים</span><span>שפת יתר</span><span>תולדות החכמים</span></div></details>
+<details class="shelf"><summary>שונות<span>56 ספרים</span></summary><div class="open"><span data-y>חק לישראל</span><span>אבני החושן חלק א</span><span>באר מים חיים (נוסינזון)</span><span>בית אבא</span><span>בית א-ל א</span><span>בית האוצר</span><span>בני גרשון</span><span>בני ציון</span><span>בנין שלמה</span><span>בקע לגולגלת (ליקוטים)</span><span>ברוך שאמר</span><span>גבורת יהונתן</span><span>גושפנקא דמלכא (ליקוטים)</span><span>דברי חנוך</span><span>דברי מהרי״א</span><span>דברי שאול, עדות ביוסף, א</span><span>דברי שאול, עדות ביוסף, ב</span><span>דרך ימה</span><span>האוצר מספורי צדיקים</span><span>הברכי יהושע</span><span>ויוסף שאול (אלישר)</span><span>ונגש הכהן</span><span>זכותא דאברהם</span><span>חידושי מהרשד״ם</span><span>חיי אריה (סלנטר)</span><span>ילקוט הרועים</span><span>ירח האיתנים</span><span>ליקוטי חבר בן חיים א</span><span>ליקוטי חבר בן חיים ב</span><span>ליקוטי חבר בן חיים ג</span><span>ליקוטי חבר בן חיים ד</span><span>ליקוטי חבר בן חיים ה</span><span>ליקוטי חבר בן חיים ו</span><span>ליקוטי חבר בן חיים ז</span><span>ליקוטי חבר בן חיים ח</span><span>ליקוטי חבר בן חיים ט</span><span>ליקוטי חבר בן חיים י</span><span>ליקוטי חבר בן חיים יא</span><span>לפלגות ראובן</span><span>מי טהרה</span><span>משאת בנימין (אייזנשטדט)</span><span>משלי יעקב</span><span>סדר הלכה (חידושי הלכה)</span><span>עבודת הכהן</span><span>עין התכלת</span><span>עצי בשמים</span><span>פורת יוסף (שלופר)</span><span>פעמוני זהב</span><span>פקודת אלעזר</span><span>קונטרס המרת הדת פוסלת</span><span>קורא הדורות</span><span>רבי משה יהושע לייב דיסקין (מהרי״ל דיסקין; השרף מבריסק)</span><span>שביבי אש</span><span>שלמי תודה (שו״ע)</span><span>שמחת החג</span><span>שער השמים</span></div></details>
+<details class="shelf"><summary>בית שני<span>2 ספרים</span></summary><div class="open"><span>מגילת תענית</span><span>קדמות היהודים</span></div></details>
+</div>
+<p class="note">הספרים הם טקסט ולא צילום של הדפוס: מגדילים את האות, מחפשים, ופותחים פירושים לצד השורה.</p></div>
+</section>
+
+<section class="part" id="hipus">
+<div class="wrap pair">
+<figure><img class="win" src="img/pc-search.webp" loading="lazy" width="1500" height="879" alt="חיפוש ביומם במחשב: והגית בו יומם ולילה, ומאות תוצאות"><figcaption><b>ובתוך הספרים</b> ביומם עצמו מחפשים גם מילים, בכל הספרייה יחד. ״והגית בו יומם ולילה״: הפסוק ביהושע ראשון, ואחריו עוד מאות מקומות.</figcaption></figure>
+<figure><img class="win" src="img/pc-source.webp" loading="lazy" width="1500" height="879" alt="מראה מקום שנלחץ, והמקור שלו פתוח לצד הטקסט"><figcaption><b>מראי מקומות</b> לוחצים על מראה מקום בתוך הטקסט, והמקור נפתח לצידו, במקום המדויק.</figcaption></figure>
+<figure><img class="win" src="img/pc-beside.webp" loading="lazy" width="1500" height="879" alt="הלכות תפילה ברמב״ם, ולצידן רשימת הפירושים לבחירה"><figcaption><b>פירושים בצד</b> משנה ברורה לצד השולחן ערוך, רש״י ותוספות לצד הגמרא. בוחרים אילו פירושים להציג.</figcaption></figure>
+<figure><img class="win" src="img/pc-daf.webp" loading="lazy" width="1500" height="879" alt="דף גמרא ביומם במחשב, במבנה של הדף המודפס"><figcaption><b>צורת הדף</b> הגמרא באמצע, רש״י ותוספות סביבה, באות שאפשר להגדיל.</figcaption></figure>
+</div>
+</section>
+
+<section class="part raised" id="yomi">
+<div class="wrap daily"><div><h2>המדף של היום</h2><p class="sub">מה לומדים היום בכל סדר. לוחצים, לומדים ומסמנים ״סיימתי״.</p>
+<div class="when"><button type="button" data-step="-1" aria-label="ליום הקודם" title="ליום הקודם" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><b aria-live="polite">הלימוד היומי</b><button type="button" data-step="1" aria-label="ליום הבא" title="ליום הבא" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="back" hidden>להיום</button></div>
+<ul class="ol"><li><a href="#seder-daf" data-i="4"><b>דף יומי</b><span></span></a></li><li><a href="#seder-mishna" data-i="5"><b>משנה יומית</b><span></span></a></li><li><a href="#seder-halacha" data-i="10"><b>הלכה יומית</b><span></span></a></li><li><a href="#seder-rambam" data-i="7"><b>רמב״ם, פרק</b><span></span></a></li><li><a href="#seder-tehillim" data-i="2"><b>תהילים חודשי</b><span></span></a></li><li><a href="#seder-shnayim" data-i="0"><b>שניים מקרא</b><span></span></a></li><li><a href="#seder-chok" data-i="1"><b>חק לישראל</b><span></span></a></li><li><a href="#seder-nach" data-i="9"><b>נ״ך יומי</b><span></span></a></li><li><a href="#seder-tanya" data-i="12"><b>תניא</b><span></span></a></li><li><a href="#seder-yerushalmi" data-i="13"><b>ירושלמי</b><span></span></a></li></ul></div>
+<img class="win" src="img/pc-day.webp" loading="lazy" width="1500" height="879" alt="הלימודים של היום ביומם במחשב, ולצידם דף הגמרא של היום"></div>
+<p class="note wrap">התמונות מיומם למחשב. בטלפון וברכב מורידים את הספרים לפי בחירה, ואין בהם לשוניות.</p>
+</section>
+
+<section class="part other" id="sdarim">
+<span id="perushim"></span>
+<div class="wrap"><h2>הסדרים</h2><p class="sub">פותחים סדר, ורואים מה לומדים בו היום ואילו פירושים יש לו.</p>
+<div class="toc"><canvas class="lead2" aria-hidden="true"></canvas>
+<details class="sd" name="sd" id="seder-daf" open><summary><b>דף יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="4"></p><p>גמרא, עם הטקסט. לחיצה על מילה פותחת רש״י, תוספות ותרגום, ואפשר לפתוח כל מסכת וכל דף גם בצורת הדף.</p><details><summary>מה חסר בצורת הדף<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">לקינים ולמדות אין דף. בנדרים חסר הר״ן, ובפרק ערבי פסחים חסר הרשב״ם. להוריות ולתמיד אין תוספות. בכמה עשרות עמודים חלוקת השורות אינה לפי הדפוס, וכתוב בהם כך.</p></details><b>להורדה</b><div class="files"><a href="perushim/gemara.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תלמוד בבלי <small>6.1 מ״ב</small></a><a href="perushim/rashi-gemara.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על הגמרא <small>6.6 מ״ב</small></a><a href="perushim/tosafot.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תוספות <small>5.4 מ״ב</small></a><a href="perushim/tzurat-hadaf.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>צורת הדף <small>21.7 מ״ב</small></a><a href="perushim/chavruta.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תרגום הגמרא, חברותא <small>16.7 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-shnayim"><summary><b>שניים מקרא ואחד תרגום</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="0"></p><p>פרשת השבוע, עלייה בכל יום, עם הטקסט, ניקוד וטעמים.</p><b>להורדה</b><div class="files"><a href="perushim/tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תנ״ך ותרגום אונקלוס <small>1.6 מ״ב</small></a><a href="perushim/rashi-tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/siftei-chachamim.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>שפתי חכמים <small>0.6 מ״ב</small></a><a href="perushim/ramban.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רמב״ן <small>0.8 מ״ב</small></a><a href="perushim/ibn-ezra.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>אבן עזרא <small>0.4 מ״ב</small></a><a href="perushim/or-hachaim.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>אור החיים <small>1.1 מ״ב</small></a><a href="perushim/kli-yakar.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כלי יקר <small>0.7 מ״ב</small></a><a href="perushim/sforno.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ספורנו <small>0.2 מ״ב</small></a><a href="perushim/baal-haturim.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>בעל הטורים <small>0.2 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-mishna"><summary><b>משנה יומית, פרק משנה יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="5 6"></p><p>שתי משניות ליום, או פרק ליום, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/mishna.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>משנה <small>0.6 מ״ב</small></a><a href="perushim/bartenura.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ברטנורא <small>1.3 מ״ב</small></a><a href="perushim/tosafot-yom-tov.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>עיקר תוספות יום טוב <small>0.8 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-halacha"><summary><b>הלכה יומית</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="10"></p><p>שלושה סעיפים בשולחן ערוך, עם הטקסט. הפירושים הם לאורח חיים.</p><b>להורדה</b><div class="files"><a href="perushim/shulchan-aruch.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>שולחן ערוך, אורח חיים <small>0.4 מ״ב</small></a><a href="perushim/kitzur.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>קיצור שולחן ערוך <small>0.4 מ״ב</small></a><a href="perushim/mishna-berura.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>משנה ברורה <small>1.6 מ״ב</small></a><a href="perushim/biur-halacha.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ביאור הלכה <small>1 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-rambam"><summary><b>רמב״ם יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="7 8"></p><p>פרק אחד ליום או שלושה פרקים, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/rambam.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רמב״ם <small>1.6 מ״ב</small></a></div><p class="soft">עשרות פירושים מורידים מתוך יומם.</p></div></details>
+<details class="sd" name="sd" id="seder-tehillim"><summary><b>תהילים</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="2 3"></p><p>כל הספר בחודש או בשבוע, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תנ״ך ותרגום אונקלוס <small>1.6 מ״ב</small></a><a href="perushim/rashi-tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/metzudat-david.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת דוד <small>1.2 מ״ב</small></a><a href="perushim/metzudat-tzion.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת ציון <small>0.4 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-nach"><summary><b>נ״ך יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="9"></p><p>פרק נביאים וכתובים ליום, עם הטקסט. עוד פירושים מורידים מתוך יומם.</p><b>להורדה</b><div class="files"><a href="perushim/tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תנ״ך ותרגום אונקלוס <small>1.6 מ״ב</small></a><a href="perushim/rashi-tanach.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רש״י על התנ״ך <small>1.4 מ״ב</small></a><a href="perushim/metzudat-david.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת דוד <small>1.2 מ״ב</small></a><a href="perushim/metzudat-tzion.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מצודת ציון <small>0.4 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-chok"><summary><b>חק לישראל</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="1"></p><p>לפי הפרשה והיום בשבוע, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/chok.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>חק לישראל <small>4.6 מ״ב</small></a></div><p class="soft">אין פירושים להורדה.</p></div></details>
+<details class="sd" name="sd" id="seder-tanya"><summary><b>תניא יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="12"></p><p>מי״ט כסלו עד י״ח כסלו, גם לשנה מעוברת. הטקסט מנוקד.</p><b>להורדה</b><div class="files"><a href="perushim/tanya.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תניא <small>0.3 מ״ב</small></a></div><p class="soft">אין פירושים להורדה.</p></div></details>
+<details class="sd" name="sd" id="seder-chofetz"><summary><b>חפץ חיים יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="11"></p><p>כמה סעיפים ליום, עם הטקסט.</p><b>להורדה</b><div class="files"><a href="perushim/chofetz-chaim.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>חפץ חיים <small>0.1 מ״ב</small></a><a href="perushim/beer-mayim-chaim.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>באר מים חיים <small>0.2 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-yerushalmi"><summary><b>ירושלמי יומי</b><i></i><span></span></summary><div class="bd"><p class="today" data-i="13"></p><p>דף ליום לפי דפי וילנא, עם הטקסט. לחיצה על מילה פותחת פני משה, קרבן העדה ורידב״ז, ואפשר לפתוח כל מסכת וכל דף גם בצורת הדף.</p><details><summary>מה חסר בירושלמי<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">קרבן העדה הוא על סדר מועד, סדר נשים וסנהדרין, ובשבועות ובמכות רק על חלק מהפרקים. לעירובין ולתענית אין רידב״ז. בשאר המסכתות חסרים בו כמה פרקים, כי הם אינם במקור שלנו. פירוש מהר״א פולדא עוד לא נמצא כאן, כי יש ממנו רק צילומים. במקומות שבהם הנוסח שונה מנוסח הדפוס חלוקת השורות בצורת הדף משוערת, ובעמודים האלה כתוב כך.</p></details><b>להורדה</b><div class="files"><a href="perushim/yerushalmi.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תלמוד ירושלמי <small>2.4 מ״ב</small></a><a href="perushim/penei-moshe.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>פני משה <small>4.4 מ״ב</small></a><a href="perushim/korban-haedah.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>קרבן העדה <small>2.3 מ״ב</small></a><a href="perushim/ridbaz.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>רידב״ז <small>1 מ״ב</small></a><a href="perushim/tzurat-hadaf-yerushalmi.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>צורת הדף בירושלמי <small>13 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-zohar"><summary><b>זוהר יומי</b><i></i><span></span></summary><div class="bd"><p>כל הזוהר, מנוקד, עמוד ליום או בקצב שלכם, מפרשה ומדף שתבחרו. לחיצה על קטע פותחת את תרגומו לעברית, ולחיצה על מילה פותחת מקדש מלך, הרמ״ז, אור החמה ויהל אור.</p><details><summary>מה חסר בזוהר<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">בתרגום חסרים האדרא רבא, האדרא זוטא, חלק מפרשת יתרו וקטעים בתרומה ובמשפטים, כי הם אינם במקור שלנו. בכל אחד מהפירושים יש פרשות שאין עליהן פירוש במקור. תיקוני הזוהר אינם כאן. את זוהר חדש מורידים בנפרד, מתוך יומם.</p></details><b>להורדה</b><div class="files"><a href="perushim/zohar.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>ספר הזוהר <small>2.9 מ״ב</small></a><a href="perushim/zohar-targum.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>תרגום הזוהר לעברית <small>2.7 מ״ב</small></a><a href="perushim/mikdash-melech.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מקדש מלך <small>1.2 מ״ב</small></a><a href="perushim/ramaz.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הרמ״ז <small>0.9 מ״ב</small></a><a href="perushim/or-hachama.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>אור החמה <small>4.5 מ״ב</small></a><a href="perushim/yahel-or.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>יהל אור <small>0.5 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-maayan"><summary><b>מעין אומר</b><i></i><span></span></summary><div class="bd"><p>כל 19 החלקים, ללימוד לפי חלק ונושא או ביומי פרטי. המקורות הם הורדה נפרדת.</p><b>להורדה</b><div class="files"><a href="perushim/maayan-omer-sefer.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>מעין אומר, כל החלקים <small>1.2 מ״ב</small></a><a href="perushim/maayan-omer.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>המקורות של מעין אומר <small>8.5 מ״ב</small></a></div></div></details>
+<details class="sd" name="sd" id="seder-own"><summary><b>הספר שלכם</b><i></i><span></span></summary><div class="bd"><p>יומי פרטי: כל ספר או משימה, בקצב ובימים שלכם. אפשר לשתף, וכולם לומדים את אותו הלימוד.</p><p class="soft">הפירושים של כל ספר פועלים גם ביומי פרטי.</p></div></details>
+<details class="how"><summary>איך מוסיפים ספרים ופירושים<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<ol><li>ביומם, ב״הגדרות״ או בלחצן הספר שבמסך הלימוד, לוחצים ״הורדת ספרים ופירושים״ ובוחרים. הקובץ יורד ונוסף ליומם.</li><li>אפשר גם להוריד כאן: פותחים את הקובץ שירד ובוחרים ״יומם״. אם הוא אינו נפתח, לוחצים ביומם ״הוספת קובץ שהורד״.</li></ol><p><b>הטקסטים</b></p><div class="files"><a href="perushim/pashut.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>פשוט בשיטה, תנ״ך <small>1.6 מ״ב</small></a></div>
+<p class="soft">הקבצים מתאימים לגרסה 1.7.0 ומעלה, צורת הדף לגרסה 1.8.0 ומעלה, תרגום הגמרא לגרסה 1.9.0 ומעלה, והקבצים לירושלמי לגרסה 1.11.0 ומעלה (ברכב: 1.2.0). הטקסטים, והקבצים לזוהר ולמעין אומר, מתאימים לגרסה 1.12.0 ומעלה (ברכב: 1.3.0).</p>
+<div class="files"><a href="perushim/all-books.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כל ספרי הלימוד היומי <small>23.9 מ״ב</small></a><a href="perushim/all.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כל הפירושים <small>23.8 מ״ב</small></a></div><p class="soft">״כל ספרי הלימוד היומי״ הוא קובץ אחד עם הטקסטים של כל הסדרים, הזוהר ומעין אומר, בלי הפירושים. שאר הספרים והפירושים יורדים מתוך יומם. ״כל הפירושים״ הוא קובץ אחד עם כולם, בלי צורת הדף, בלי התרגום ובלי הפירושים לירושלמי ולזוהר.</p></details>
+</div></div>
+</section>
+
+<section class="inside" id="daf" aria-label="מה יש ביומם">
+<div class="sheet"><canvas class="edge" aria-hidden="true"></canvas><div class="page">
+<div class="rh"><span>יומם</span><h2>מה יש ביומם</h2><span class="date"></span></div>
+<div class="cols">
+<div class="sayc"><div class="say" aria-live="polite">
+<article id="d-today"><h3>הלימוד של היום</h3><p>כל הסדרים שבחרתם ברשימה אחת, ולצד כל אחד מה לומדים היום. סימון בלחיצה, ורואים כמה הושלם.</p><p>באנדרואיד יש גם ווידג׳ט: אותה רשימה על מסך הבית, עם סימון.</p></article>
+<article id="d-text"><h3>הטקסט</h3><p>את הטקסטים מורידים מתוך יומם: כל ספר בנפרד, או הכול יחד. במחשב הם כבר בפנים.</p><p>אות רגילה או אות ספר תורה, עם תגין או בלי. גודל, ניקוד, טעמים, צבעים ורקע נקבעים לכל סדר בנפרד, או לכולם יחד.</p><p>גלילה אוטומטית: הטקסט נע לבד במהירות שבוחרים. אצבע על המסך עוצרת אותו.</p></article>
+<article id="d-perush"><h3>הפירוש שעליה</h3><p>לחיצה על פסוק או על מילה פותחת את הפירוש. רקע חלש למילים: יש עליהן פירוש. אפשר לבחור כמה פירושים, ולהציג אותם גם בכתב רש״י.</p><p>גם את הפירושים מורידים לפי בחירה, מתוך יומם. במחשב הם כבר בפנים.</p></article>
+<article id="d-targum"><h3>תרגום לעברית</h3><p>״חברותא״, לכל הש״ס: לחיצה על מילה בגמרא מציגה את תרגום המשפט שלה.</p><p>מורידים אותו מתוך יומם. במחשב הוא כבר בפנים.</p></article>
+<article id="d-tzura"><h3>צורת הדף</h3><p>גמרא, רש״י ותוספות במבנה של הדף המודפס, בכל הש״ס. זה טקסט ולא תמונה, ולכן הוא חד בכל גודל.</p><p>שאלה ותשובה, קושיה ותירוץ, ראיה, מעשה ומסקנה מסומנים בצבעים, לפי לשונות הגמרא. אפשר להסתיר.</p></article>
+<article id="d-hashlamot"><h3>השלמות</h3><p>מה שהוחמץ מרוכז לפי סדר. אפשר לסמן, לדלג ולבטל.</p><p>כשמחליפים טלפון, שומרים את הסדרים והסימונים לקובץ גיבוי ומשחזרים.</p></article>
+<article id="d-tizkoret"><h3>תזכורת</h3><p>שעה לכל סדר, ותזכורת ערב רק אם נשאר מה ללמוד. שקט בשבת וביום טוב.</p><p>באייפון התזכורות מגיעות דרך היומן של הטלפון, גם אם כבר סיימתם ללמוד.</p></article>
+<article id="d-luach"><h3>הלוח וזמני היום</h3><p>בוחרים תאריך ורואים את כל הלימודים של אותו יום, וגם את זמני היום בעיר שלכם. למי שרוצה, היום מתחלף בשקיעה.</p><p class="soft">הזמנים מחושבים בשיטה שהותאמה ללוח המאור של ישיבת אור החיים. אלה אינם הלוח עצמו, וייתכן הבדל של דקה או שתיים.</p></article>
+<article id="d-ishi"><h3>יומי פרטי</h3><p>בוחרים ספר או חלק ממנו, או משימה משלכם, קצב וימי לימוד. בסיום אפשר לחזור מההתחלה.</p></article>
+<article id="d-yachad"><h3>יחד עם חברים</h3><ol><li>יוצרים יומי פרטי ולוחצים ״שמירה ושיתוף עם אחרים״.</li><li>שולחים את הקישור.</li><li>המקבל לוחץ עליו, והיומי נוסף אצלו. באייפון מעתיקים את ההזמנה ומדביקים אותה ביומם.</li></ol><p>כולם לומדים את אותו הלימוד בכל יום. הסימונים של כל אחד נשארים אצלו.</p></article>
+<article id="d-offline"><h3>בלי אינטרנט</h3><p>מה שהורדתם נשאר באפליקציה ונפתח גם בלי אינטרנט, והנתונים נשארים בטלפון.</p><p>באנדרואיד היא פונה רק לאתר של יומם: כדי להוריד ספרים ופירושים שבחרתם, וכדי לבדוק אם יש גרסה חדשה. את הבדיקה אפשר לכבות.</p></article>
+<article id="d-itzuv"><h3>שלושה עיצובים</h3><p>ספר, תכלת וזית. כל אחד בבהיר ובכהה. בתמונה: זית, בכהה.</p></article>
+</div><div class="zm" hidden></div></div>
+<div class="words"><span class="panel" aria-hidden="true"><canvas></canvas></span><p>פותח לפניכם את <a href="#d-today" data-p="sefer">הלימוד של היום</a> בכל ספר שבחרתם. <a href="#d-text" data-p="reader">הטקסט</a> נפתח בלחיצה. לחיצה על מילה פותחת את <a href="#d-perush" data-p="gemara">הפירוש שעליה</a>, ובגמרא גם <a href="#d-targum" data-p="gemara">תרגום לעברית</a> ואת <a href="#d-tzura" data-p="daf">צורת הדף</a>. סיימתם? מסמנים. מה שהוחמץ מחכה ב<a href="#d-hashlamot" data-p="techelet">השלמות</a>, ו<a href="#d-tizkoret" data-p="sefer">תזכורת</a> מגיעה בשעה שקבעתם. <a href="#d-luach" data-p="calendar">הלוח וזמני היום</a> מראים כל תאריך. רוצים ספר אחר, או קצב אחר? יוצרים <a href="#d-ishi" data-p="personal">יומי פרטי</a>, ולומדים אותו <a href="#d-yachad" data-p="personal">יחד עם חברים</a>. והכול <a href="#d-offline" data-p="iphone">בלי אינטרנט</a>, ב<a href="#d-itzuv" data-p="zayit">שלושה עיצובים</a>.</p><p class="tip">לוחצים על מילים שיש תחתן קו, וההסבר נפתח בצד. כך גם הפירושים ביומם.</p></div>
+<div class="pic">
+<img data-p="sefer" data-src="img/sefer.webp" width="540" height="1122" alt="המסך הראשי: רשימת הלימודים להיום עם סימון">
+<img data-p="reader" data-src="img/reader.webp" width="540" height="1122" alt="מסך הקריאה, עם פירוש פתוח מתחת לפסוק">
+<img data-p="gemara" data-src="img/gemara.webp" width="540" height="1122" alt="דף גמרא: תוספות ורש״י פתוחים מתחת למילים שנלחצו">
+<img data-p="daf" data-src="img/daf.webp" width="540" height="1122" alt="עמוד גמרא במבנה המודפס, עם סימון של שאלה, תשובה, קושיה ותירוץ">
+<img data-p="techelet" data-src="img/techelet.webp" width="540" height="1122" alt="המסך הראשי בעיצוב תכלת">
+<img data-p="calendar" data-src="img/calendar.webp" width="540" height="1122" alt="הלוח החודשי, ומתחתיו זמני היום">
+<img data-p="personal" data-src="img/personal.webp" width="540" height="1122" alt="יצירת יומי פרטי: ספר, קצב וימי לימוד">
+<img data-p="iphone" data-src="img/iphone.webp" width="540" height="1122" alt="מסך הקריאה בגרסת הדפדפן לאייפון">
+<img data-p="zayit" data-src="img/zayit.webp" width="540" height="1122" alt="המסך הראשי בעיצוב זית כהה">
+</div></div></div></div>
+</section>
+
+<section class="part raised" id="hatkana">
+<div class="wrap"><h2>התקנה</h2><p class="sub">בוחרים מכשיר.</p>
+<div class="inst">
+<div class="devs" role="tablist" aria-label="המכשיר"><canvas aria-hidden="true"></canvas>
+<button type="button" class="dev" role="tab" aria-selected="true" aria-controls="mahshev" data-k="mahshev"><span class="fr"><img src="img/pc-hero.webp" loading="lazy" width="1500" height="879" alt=""></span><strong>מחשב</strong></button>
+<button type="button" class="dev" role="tab" aria-selected="false" aria-controls="android" data-k="android"><span class="fr"><img src="img/sefer.webp" loading="lazy" width="540" height="1122" alt=""></span><strong>אנדרואיד</strong></button>
+<button type="button" class="dev" role="tab" aria-selected="false" aria-controls="iphone" data-k="iphone"><span class="fr"><img src="img/iphone.webp" loading="lazy" width="540" height="1122" alt=""></span><strong>אייפון</strong></button>
+<button type="button" class="dev" role="tab" aria-selected="false" aria-controls="car" data-k="car"><span class="fr"><img src="img/car-read.webp" loading="lazy" width="960" height="486" alt=""></span><strong>רכב</strong></button>
+</div>
+<div class="way">
+<article id="mahshev"><h3>יומם למחשב</h3>
+<p>ההתקנה למחשב והספרייה הגדולה נמצאות באתר החדש, <a href="https://yomam.org/"><u>yomam.org</u></a>. הלחצן כאן מוריד משם.</p>
+<div><p>יומם בחלון רחב, וכל הספרים והפירושים כבר בפנים: הלימודים של היום בצד והטקסט לידם, לשוניות לכמה ספרים, ופירושים בטור לצד הטקסט.</p>
+<ol><li>מורידים את הקובץ ופותחים אותו.</li><li>חלונות מציגה אזהרה, כי הקובץ אינו חתום באישור בתשלום. לוחצים ״מידע נוסף״ ואז ״הפעל בכל זאת״.</li><li>לוחצים ״הבא״ ואז ״התקנה״. אין צורך בסיסמה של מנהל.</li></ol>
+<a class="btn" href="https://yomam.org/get.php?p=desktop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדה למחשב</a>
+<p class="weigh"><span><b>להורדה:</b> 1.1 ג״ב</span> <span><b>אחרי ההתקנה:</b> כ-1.3 ג״ב</span></p>
+</div>
+<div><p class="soft">גרסה 1.0.0. הקובץ גדול כי כל הטקסטים בתוכו, ואחרי ההתקנה אין צורך באינטרנט כדי ללמוד. לחלונות 10 גרסה 1809 ומעלה, ולחלונות 11.</p>
+<details id="hadash"><summary>מה חדש בגרסה 1.0.0<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="soft news"><li>הגרסה הראשונה של יומם למחשב</li><li>יותר מ-1,500 ספרים ו-352 פירושים כבר בפנים, ולומדים גם בלי אינטרנט</li><li>לשוניות לכמה ספרים, ופירושים בטור לצד הטקסט</li><li>חיפוש בכל הספרים: מילים, מקום או נושא</li><li>חיפוש לפי כותב: כותבים שם של מחבר ורואים את כל ספריו</li><li>״עזרי לימוד״: ציר הזמן מבריאת העולם ועד ימינו, תולדות החכמים והמרת מידות</li><li>״פשוט בשיטה״: תצוגה חדשה לתנ״ך, לפי שיטתו של הרב פואה</li><li>לחיצה על מראה מקום פותחת את המקור לצד הטקסט</li><li>קובץ גיבוי מהטלפון נפתח גם כאן, עם הסדרים והסימונים</li></ul></details>
+<details><summary>בדיקת הקובץ<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">SHA-256: <code>fe62d3c442733c0bd648427562c9ba905b1804214107165e4e85488d5b653f07</code></p></details></div></article>
+<article id="android"><h3>יומם לאנדרואיד</h3>
+<div><ol><li>מורידים את הקובץ בטלפון ופותחים אותו.</li><li>אם אנדרואיד מבקש, מאשרים התקנה מהדפדפן שממנו הורד הקובץ. לאחר ההתקנה אפשר לבטל את האישור.</li><li>בוחרים סדרים ועיר, ומורידים את הטקסטים: רק מה שבחרתם, או את ״כל ספרי הלימוד היומי״.</li><li>לווידג׳ט: לחיצה ארוכה על מסך הבית, ״ווידג׳טים״, ״יומם״.</li></ol>
+<a class="btn" href="download/yomam.apk" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדה לאנדרואיד</a>
+<p class="weigh"><span><b>להורדה:</b> 35 מ״ב</span> <span><b>אחרי ההתקנה:</b> כ-69 מ״ב</span></p>
+</div>
+<div><p class="soft">גרסה 1.12.0. כל ספר ופירוש שמורידים תופס מקום נוסף, והגודל שלו כתוב לידו. לאנדרואיד 8 ומעלה.</p>
+<details><summary>מה חדש בגרסה 1.12.0<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="soft news"><li>השם החדש: יומם, עם סמל חדש. כל מה שסימנתם ובחרתם נשאר במקומו</li><li>ספרייה: יותר מ-1,500 ספרים ו-352 פירושים, להורדה לפי בחירה</li><li>״לימוד״: פותחים כל ספר לפי נושא, בלי לבחור סדר יומי. נוספו הזוהר ומעין אומר, בהורדה נפרדת</li><li>חיפוש בכל הספרים שהורדתם: מילים, מקום או נושא, גם בלי אינטרנט</li><li>חיפוש לפי כותב: כותבים שם של מחבר ורואים את כל ספריו</li><li>״עזרי לימוד״: ציר הזמן מבריאת העולם ועד ימינו, תולדות החכמים והמרת מידות</li><li>״פשוט בשיטה״: תצוגה חדשה לתנ״ך, לפי שיטתו של הרב פואה</li><li>לחיצה על מראה מקום פותחת את המקור מתחת לטקסט</li><li>הטקסטים הם עכשיו הורדה נפרדת: בוחרים רק מה שלומדים, או הכול יחד</li><li>צורת דף לכל ספר, ושורה למעבר מהיר בתוך הלימוד</li><li>״יומי עולמי״ ו״יומי פרטי״: שתי רשימות לבחירת הלימוד היומי, וביניהן זוהר יומי</li><li>אפשר להפעיל ניקוד לגמרא. הניקוד נעשה בתוכנה, וייתכנו בו טעויות</li><li>מונים וסיומים: כמה נשאר בכל מסכת ובמחזור כולו, ומתי הסיום</li></ul></details>
+<details><summary>עדכון, ובדיקת הקובץ<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">מגרסה קודמת מורידים כאן ומתקינים מעל הקיימת. מגרסה 1.9.0 אפשר לעדכן מתוך יומם. הסימונים נשמרים.</p><p class="soft">SHA-256: <code>f55a617510ca4a57d4d909ffe7fa1aa6dfab6b1a5455c026d74b4f7cdb8b06f6</code></p></details></div></article>
+<article id="iphone"><h3>גרסת דפדפן אופליין לאייפון</h3>
+<div><p>יומם נפתח בדפדפן ומתווסף למסך הבית. הוא פועל גם בלי אינטרנט, עם כל מה שהורדתם. אין צורך בחנות או בחשבון.</p>
+<ol><li>פותחים את הדף באייפון, בספארי.</li><li>לוחצים על סמל השיתוף, ובוחרים ״הוסף למסך הבית״.</li><li>פותחים את יומם מהסמל החדש, כשיש אינטרנט, ומורידים את הטקסטים.</li></ol>
+<a class="btn" href="iphone/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>פתיחת יומם לאייפון</a>
+<p class="weigh"><span><b>להורדה ולשמירה בטלפון:</b> כ-16 מ״ב, בלי הטקסטים</span></p>
+</div>
+<div><details><summary>מה חדש<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="soft news"><li>ספרייה: יותר מ-1,500 ספרים ו-352 פירושים, להורדה לפי בחירה</li><li>״לימוד״: פותחים כל ספר לפי נושא, בלי לבחור סדר יומי. נוספו הזוהר ומעין אומר, בהורדה נפרדת</li><li>חיפוש בכל הספרים שהורדתם: מילים, מקום או נושא, גם בלי אינטרנט</li><li>חיפוש לפי כותב: כותבים שם של מחבר ורואים את כל ספריו</li><li>״עזרי לימוד״: ציר הזמן מבריאת העולם ועד ימינו, תולדות החכמים והמרת מידות</li><li>״פשוט בשיטה״: תצוגה חדשה לתנ״ך, לפי שיטתו של הרב פואה</li><li>לחיצה על מראה מקום פותחת את המקור מתחת לטקסט</li><li>הטקסטים הם עכשיו הורדה נפרדת: בוחרים רק מה שלומדים, או הכול יחד</li><li>צורת דף לכל ספר, ושורה למעבר מהיר בתוך הלימוד</li><li>״יומי עולמי״ ו״יומי פרטי״: שתי רשימות לבחירת הלימוד היומי, וביניהן זוהר יומי</li><li>אפשר להפעיל ניקוד לגמרא. הניקוד נעשה בתוכנה, וייתכנו בו טעויות</li><li>מונים וסיומים: כמה נשאר בכל מסכת ובמחזור כולו, ומתי הסיום</li></ul></details>
+<details><summary>מה יש בה ומה אין<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">יש בה כל הסדרים, הלוח וזמני היום, היומי הפרטי והגיבוי, והורדה של הטקסטים והפירושים. התזכורות מגיעות דרך היומן של האייפון. אין בה ווידג׳ט.</p><p class="soft">הסימונים נשמרים רק בטלפון, וכדאי לשמור גיבוי מדי פעם. גרסה ראשונה, ל-iOS 16.4 ומעלה.</p></details></div></article>
+<article id="car"><h3>יומם לרכב</h3>
+<div><p>יומם במסך רחב: הלימודים של היום, השלמות, פירושים וצורת הדף. אות גדולה, לחצני דפדוף גדולים וגלילה אוטומטית. בזמן נסיעה הטקסט מוסתר, והוא חוזר כשהרכב עומד. נוסע שאינו נוהג יכול ללמוד גם בנסיעה.</p>
+<ol><li>מורידים את הקובץ ומעתיקים אותו לכונן USB. ביחידה שיש בה אינטרנט אפשר להוריד ישר אליה. ביחידה בלי אינטרנט מעתיקים גם את הקובץ ״כל ספרי הלימוד היומי״.</li><li>מחברים את הכונן לרכב, פותחים את הקובץ במנהל הקבצים ומאשרים את ההתקנה.</li><li>בוחרים לימודים, או טוענים קובץ גיבוי מהטלפון, ומוסיפים את הטקסטים.</li></ol>
+<a class="btn" href="download/yomam-car.apk" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>הורדת יומם לרכב</a>
+<p class="weigh"><span><b>להורדה:</b> 35 מ״ב</span> <span><b>אחרי ההתקנה:</b> כ-69 מ״ב</span></p>
+<div class="files"><a href="perushim/all-books.yomam" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>כל ספרי הלימוד היומי <small>23.9 מ״ב</small></a></div>
+</div>
+<div><p class="soft">גרסה 1.3.0. לאנדרואיד 8 ומעלה. נבדקה בהדמיה של מסך רכב, ועדיין לא ברכב.</p>
+<details><summary>מה חדש בגרסה 1.3.0<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="soft news"><li>השם החדש: יומם, עם סמל חדש. כל מה שסימנתם ובחרתם נשאר במקומו</li><li>ספרייה: יותר מ-1,500 ספרים ו-352 פירושים, להורדה לפי בחירה</li><li>״לימוד״: פותחים כל ספר לפי נושא, בלי לבחור סדר יומי. נוספו הזוהר ומעין אומר, בהורדה נפרדת</li><li>חיפוש בכל הספרים שהורדתם: מילים, מקום או נושא, גם בלי אינטרנט</li><li>חיפוש לפי כותב: כותבים שם של מחבר ורואים את כל ספריו</li><li>״עזרי לימוד״: ציר הזמן מבריאת העולם ועד ימינו, ותולדות החכמים</li><li>״פשוט בשיטה״: תצוגה חדשה לתנ״ך, לפי שיטתו של הרב פואה</li><li>הטקסטים הם עכשיו הורדה נפרדת: בוחרים רק מה שלומדים, או הכול יחד</li><li>צורת דף לכל ספר, ושורה למעבר מהיר בתוך הלימוד</li><li>״יומי עולמי״ ו״יומי פרטי״: שתי רשימות לבחירת הלימוד היומי, וביניהן זוהר יומי</li><li>אפשר להפעיל ניקוד לגמרא. הניקוד נעשה בתוכנה, וייתכנו בו טעויות</li><li>מונים וסיומים: כמה נשאר בכל מסכת ובמחזור כולו, ומתי הסיום</li></ul></details>
+<details><summary>מה יש בה, ובדיקת הקובץ<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="soft">יש בה כל הסדרים, גם הירושלמי. את הטקסטים, הפירושים, תרגום הגמרא וצורת הדף מורידים בתוך יומם, או מעתיקים בכונן USB. הסימונים ברכב נפרדים מאלה שבטלפון, ואפשר להעביר אותם בקובץ גיבוי.</p><p class="soft">מגרסה 1.0.0 מתקינים מעל הקיימת, והסימונים נשמרים. באנדרואיד 10 צריך אחר כך לכבות ולהדליק את היחידה פעם אחת, לפני ההורדה הראשונה.</p><p class="soft">SHA-256: <code>4056c497b9608f7892a8d27c4c644ea78ac9f410bb7e415ba762479a029a3439</code></p></details></div></article>
+</div></div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+<p class="psak">האפליקציה אינה פוסקת הלכה.</p>
+<div class="ends"><button type="button" class="two" data-films><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500l10 6.500-10 6.500z"/></svg>סרטון היכרות</button><a class="two" href="guide/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>איך עושים מה</a><button type="button" class="two still" aria-pressed="false"><svg class="i a" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500v13M15 5.500v13"/></svg><svg class="i b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500l10 6.500-10 6.500z"/></svg><span>עצירת התנועה באתר</span></button></div>
+<details><summary>מקורות ורישיונות<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<p class="soft">הטקסטים והפירושים ממאגר תורת אמת, כפי שהופץ בתוכנת אורייתא, ברישיון CC BY-NC-SA 2.5. התניא: הוצאת קה״ת, מתוך ספריא, ברישיון CC BY-NC. תרגום הגמרא: ״חברותא״, מאת הרב יעקב שולביץ, ממאגר תורת אמת, ברישיון CC BY-NC-SA 2.5, בלי ההערות. כל הזכויות שמורות למחבר. התלמוד הירושלמי: מהדורת היינריך גוגנהיימר, מתוך ספריא, ברישיון CC BY, ובנדה קטע מוויקיטקסט, ברישיון CC BY-SA 4.0. פני משה, קרבן העדה והרידב״ז: מהדורת פיעטרקוב, מתוך ספריא, נחלת הכלל. הזוהר ותרגומו: ממאגר תורת אמת, ברישיון CC BY-NC-SA 2.5, כל הזכויות שמורות לר׳ פנחס ראובן. עמודים שלא סומנו שם הושלמו לפי ויקיטקסט, ברישיון CC BY-SA 4.0. מקדש מלך, הרמ״ז, אור החמה ויהל אור: מתוך ספריא, נחלת הכלל. שאר הספרים שביומם הם מספריא, מספריית דיקטה, מוויקיטקסט, מ-Sofer ומפנינים, כל אחד ברישיון שלו. הפירוט ב״<a href="https://yomam.org/yomam-books/">מקורות הספרים</a>״. לוחות לימוד מתוך hebcal ואורייתא. הגופנים ברישיון SIL OFL 1.1.</p>
+<p class="soft">מוזיקת הרקע בסרטונים: <bdi lang="en">“Felicity”, Scott Buckley</bdi>, ברישיון <a href="https://creativecommons.org/licenses/by/4.0/deed.he" lang="en" dir="ltr">CC BY 4.0</a>. קוצרה ועובדה לסרטונים.</p>
+<p class="soft">הלימודים וזמני היום שבראש הדף הם לפי ארץ ישראל וירושלים, מתוך הקוד של יומם.</p>
+<p class="soft">באתר הזה ובאפליקציה אין שום ספירה.</p></details>
+<canvas class="tam" aria-hidden="true"></canvas>
+</div></footer>
+
+<dialog aria-label="סרטונים"><div class="reel"><button type="button" data-v="promo" data-p="promo" data-t="סרטון היכרות: מה זה יומם ומה יש בה" aria-pressed="true">מה זה יומם</button><a href="guide/">איך עושים מה</a><button type="button" class="x" aria-label="סגירה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<video controls playsinline preload="none"></video></dialog>
+<script>
+// Ornament made of letters: the names of the books that are learned, set along lines, as in the old micrography.
+const Letters = (() => {
+  'use strict';
+  const list = s => s.split(' ').map(x => x.replace(/_/g, ' '));
+  const shas = list('ברכות שבת עירובין פסחים שקלים יומא סוכה ביצה ראש_השנה תענית מגילה מועד_קטן חגיגה יבמות כתובות נדרים נזיר סוטה גיטין קידושין בבא_קמא בבא_מציעא בבא_בתרא סנהדרין מכות שבועות עבודה_זרה הוריות זבחים מנחות חולין בכורות ערכין תמורה כריתות מעילה תמיד');
+  const chumash = list('בראשית שמות ויקרא במדבר דברים'), nach = list('יהושע שופטים שמואל מלכים ישעיה ירמיה יחזקאל הושע תהילים משלי איוב רות קהלת אסתר דניאל עזרא נחמיה');
+  const turim = list('אורח_חיים יורה_דעה אבן_העזר חושן_משפט'), rambam = list('מדע אהבה זמנים נשים קדושה הפלאה זרעים עבודה קרבנות טהרה נזקים קנין משפטים שופטים');
+  const all = [...shas, ...chumash, ...nach, ...turim, ...rambam.filter(x => !['נשים', 'עבודה', 'שופטים'].includes(x))];
+  const small = Math.min(2, devicePixelRatio || 1);
+
+  // The letters are drawn once on a sheet, and stamped from it. All the lines of one colour share a sheet.
+  // It is drawn by the processor and not by the graphics card: there Chrome loses parts of small letters (seen in 143).
+  const plain = { willReadFrequently: true };
+  const sheets = new Map();
+  const sheetOf = (ink, gold, k) => {
+    const id = ink + gold + k;
+    if (!sheets.has(id)) { const e = document.createElement('canvas'); e.width = e.height = k > 1 ? 2048 : 1024; sheets.set(id, { e, c: e.getContext('2d', plain), x: 0, y: 0, h: 0, at: new Map(), ink, gold, k: k * 1.25 }); }
+    return sheets.get(id);
+  };
+  const glyph = (sheet, ch, f, g) => {
+    const id = ch + f + g; let a = sheet.at.get(id);
+    if (a) return a;
+    const { c, k } = sheet, s = Math.ceil(f * 1.7 * k);
+    if (sheet.x + s + 2 > sheet.e.width) { sheet.x = 0; sheet.y += sheet.h + 2; sheet.h = 0; }
+    sheet.h = Math.max(sheet.h, s);
+    c.font = `700 ${f * k}px Sefer`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = g ? sheet.gold : sheet.ink;
+    c.fillText(ch, sheet.x + s / 2, sheet.y + s * .68); c.font = `700 ${f}px Sefer`;
+    a = { x: sheet.x, y: sheet.y, s, d: s / k, w: c.measureText(ch).width }; sheet.x += s + 2; sheet.at.set(id, a);
+    return a;
+  };
+
+  // Lines of small letters along paths
+  class Lines {
+    constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.t = []; this.rules = []; this.holes = []; }
+    size(w, h, ink, gold) {
+      const k = this.k = small; Object.assign(this, { w, h, ink, gold, t: [], rules: [], holes: [], sheet: sheetOf(ink, gold, k) });
+      this.cv.width = w * k; this.cv.height = h * k; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    }
+    // pts: [x, y] along the line. top: over what is left open for it
+    line(pts, f, { from = 0, today = [], a = .62, top = false, words = all, key = null } = {}) {
+      const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const len = at[at.length - 1], n = Math.floor(len), path = new Float32Array((n + 1) * 3);
+      if (n < 4) return;
+      for (let s = 0, j = 0; s <= n; s++) {
+        while (j < at.length - 2 && at[j + 1] < s) j++;
+        const q = (s - at[j]) / (at[j + 1] - at[j] || 1), A = pts[j], B = pts[j + 1];
+        path[s * 3] = A[0] + (B[0] - A[0]) * q; path[s * 3 + 1] = A[1] + (B[1] - A[1]) * q; path[s * 3 + 2] = Math.atan2(B[1] - A[1], B[0] - A[0]) - Math.PI;
+      }
+      const run = []; let x = 0, i = from;
+      while (x < len + 160) {
+        const b = words[i++ % words.length], g = today.includes(b) ? 1 : 0;
+        for (const ch of b) { if (ch === ' ') { x += f * .3; continue; } const q = glyph(this.sheet, ch, f, g); run.push([x + q.w / 2, q, g]); x += q.w * 1.03; }
+        x += f * .62;
+      }
+      this.t.push({ path, n, run, a, top, key });
+    }
+    // part: how much of every line is written already. light: where it is brighter. mood: strength by the key of a line
+    draw(part = 1, light = null, mood = null) {
+      const { c, k } = this; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+      for (const l of this.t) {
+        const end = l.n * part, by = mood ? mood(l.key) : 1;
+        if (by < .02) continue;
+        for (const [s, q, g] of l.run) {
+          if (s >= end || s >= l.n) continue;
+          const i = (s | 0) * 3, x = l.path[i], y = l.path[i + 1], r = l.path[i + 2];
+          if (!l.top && this.holes.some(h => x > h[0] && x < h[0] + h[2] && y > h[1] && y < h[1] + h[3])) continue;
+          let a = g ? 1 : l.a, m = 1;
+          if (light) { const e = Math.exp(-((x - light.x) ** 2 + (y - light.y) ** 2) / (light.r * light.r)); a = Math.min(1, a * (.62 + e * 1.5)); m = 1 + e * .12; }
+          c.globalAlpha = Math.max(0, a * by * Math.min(1, s / 14, (l.n - s) / 14, part < 1 ? (end - s) / 90 : 1));
+          const cs = Math.cos(r) * k * m, sn = Math.sin(r) * k * m;
+          c.setTransform(cs, sn, -sn, cs, x * k, y * k); c.drawImage(this.sheet.e, q.x, q.y, q.s, q.s, -q.d / 2, -q.d * .5, q.d, q.d);
+        }
+      }
+      c.setTransform(k, 0, 0, k, 0, 0); c.strokeStyle = this.gold;
+      for (const [p, w, a, key] of this.rules) { c.globalAlpha = a * part * (mood ? mood(key) : 1); c.lineWidth = w; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+  }
+
+  // An arch on two pillars. Returns where its opening is.
+  const gate = (M, { cx, top, base, R, ry, sizes, today, words, key, wide, cap = true, over = wide ? 16 : 5, from = 0 }) => {
+    const gaps = sizes.map(s => s * 1.24), thick = gaps.reduce((a, b) => a + b, 0), sy = top + ry; let r = R, q = ry; const mids = [];
+    sizes.forEach((s, j) => {
+      r -= gaps[j] / 2; q -= gaps[j] / 2;
+      const p = []; for (let y = base; y > sy; y -= 20) p.push([cx + r, y]);
+      for (let a = 0; a <= 180; a += 1.5) { const t = a * Math.PI / 180; p.push([cx + r * Math.cos(t), sy - q * Math.sin(t)]); }
+      for (let y = sy + 20; y <= base; y += 20) p.push([cx - r, y]);
+      M.line(p, s, { from: from + j * 11, today, words, key, a: s > 15 ? .95 : s > 11 ? .7 : .5 });
+      mids.push([r, q]); r -= gaps[j] / 2; q -= gaps[j] / 2;
+    });
+    const arc = (rr, qq) => { const p = [[cx + rr, base]]; for (let a = 0; a <= 180; a += 1.5) { const t = a * Math.PI / 180; p.push([cx + rr * Math.cos(t), sy - qq * Math.sin(t)]); } p.push([cx - rr, base]); return p; };
+    const e = wide ? 5 : 3, f = wide ? 4 : 3;
+    M.rules.push([arc(R + e, ry + e), 1.4, .75, key], [arc(R + e + f, ry + e + f), .7, .45, key], [arc(r - e, q - e), 1.4, .75, key], [arc(r - e - f, q - e - f), .7, .45, key]);
+    if (cap) for (const side of [1, -1]) {
+      const x1 = cx + side * (R + e + over), x2 = cx + side * (r - e - over), A = Math.max(x1, x2), Z = Math.min(x1, x2), rows = wide ? [10, 13, 10] : [7, 9, 7]; let y = sy - (wide ? 24 : 16);
+      M.holes.push([Z, y - 2, A - Z, rows.reduce((a, b) => a + b * 1.36, 0) + 4]); M.rules.push([[[A, y - 2], [Z, y - 2]], 1.4, .8, key]);
+      rows.forEach((h, i) => { y += h * 1.36; M.line([[A - 2, y - h * .68], [Z + 2, y - h * .68]], h, { from: from + i * 9 + (side > 0 ? 3 : 20), today, words, key, a: .8, top: true }); });
+      M.rules.push([[[A, y + 2], [Z, y + 2]], 1.4, .8, key]);
+    }
+    return { cx, R, ry, sy, top, base, thick, inner: r - e - f, mid: mids[mids.length >> 1] };
+  };
+
+  // A border of letters around a sheet
+  const frame = (M, sizes, today, words, start = 3) => {
+    const { w, h } = M; let o = start;
+    sizes.forEach((q, j) => { o += q * .68; const a = o; M.line([[w - a, h - a], [w - a, a], [a, a], [a, h - a], [w - a, h - a]], q, { from: j * 17, today, words, a: q === Math.max(...sizes) ? .95 : .62 }); o += q * .68; });
+    const box = (a, l, s) => M.rules.push([[[a, a], [w - a, a], [w - a, h - a], [a, h - a], [a, a]], l, s]);
+    box(1.5, 1.5, .8); box(o + 3, 1.5, .8); box(o + 6, .7, .5);
+  };
+
+  // A word whose letters are full of lines of small letters
+  class WordOf {
+    constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); }
+    // look: ink and gold of the small letters, fill: the body of the big ones, from the light outwards
+    set(word, w, h, { max = 999, row = 10.5, today = [], words = all, look }) {
+      const k = small; Object.assign(this, { k, w, h, look, word });
+      this.cv.width = w * k; this.cv.height = h * k; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+      const m = this.m = document.createElement('canvas'); m.width = w * k; m.height = h * k;
+      const c = m.getContext('2d', plain); c.font = '700 100px Sefer';
+      const f = Math.min(max, (w - 8) / c.measureText(word).width * 100, h * 1.12);
+      c.font = `700 ${f * k}px Sefer`; c.textAlign = 'center'; c.direction = 'rtl'; c.fillStyle = '#fff'; c.fillText(word, w * k / 2, h * k * .5 + f * k * .31);
+      const fz = row * 1.06, sh = this.sh = document.createElement('canvas'), rh = this.rh = Math.ceil(row * 1.6 * k), n = Math.ceil(h / row); sh.width = Math.ceil((w + 420) * k); sh.height = rh * n;
+      const q = sh.getContext('2d', plain); this.rows = []; let i = word.length * 7;
+      q.font = `700 ${fz * k}px Sefer`; q.direction = 'rtl'; q.textAlign = 'right'; q.textBaseline = 'alphabetic';
+      for (let r = 0; r < n; r++) {
+        let x = sh.width;
+        while (x > 0) { const b = words[i++ % words.length]; q.fillStyle = today.includes(b) ? look.gold : look.ink; q.fillText(b, x, r * rh + row * 1.02 * k); x -= q.measureText(b).width + fz * .42 * k; }
+        this.rows.push([r, r * row]);
+      }
+    }
+    draw(part, light) {
+      const { c, k, look } = this, n = this.rows.length, W = this.cv.width, H = this.cv.height;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+      this.rows.forEach(([r, y], i) => {
+        const p = Math.max(0, Math.min(1, part * 2.2 - i / n * 1.2)); if (!p) return;
+        c.globalAlpha = p * look.tone; c.drawImage(this.sh, 0, r * this.rh, this.sh.width, this.rh, Math.round((-210 + 210 * Math.sin(i)) * k), y * k, this.sh.width, this.rh);
+      });
+      const g = c.createRadialGradient(light.x * k, light.y * k, 0, light.x * k, light.y * k, this.w * .42 * k); look.fill.forEach((f, i) => g.addColorStop(i / 2, f));
+      c.globalCompositeOperation = 'destination-over'; c.globalAlpha = Math.min(1, part * 1.3); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(this.m, 0, 0);
+    }
+  }
+  return { Lines, WordOf, gate, frame, all, shas, chumash, nach, turim, rambam };
+})();
+
+// The home page of the site. build-page.ps1 puts it inside the page, after letters.js. Without it the page is whole and still.
+(() => {
+  'use strict';
+  const root = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wideScreen = matchMedia('(min-width:1240px)'), light = matchMedia('(prefers-color-scheme:light)');
+  root.classList.toggle('calm', calm);
+  const { Lines, WordOf } = Letters;
+
+  // ---- The day in Jerusalem
+  const keys = ['shnayim', 'chok', 'tehillim', 'tehillim', 'daf', 'mishna', 'mishna', 'rambam', 'rambam', 'nach', 'halacha', 'chofetz', 'tanya', 'yerushalmi'];
+  const names = ['שניים מקרא', 'חק לישראל', 'תהילים חודשי', 'תהילים שבועי', 'דף יומי', 'משנה יומית', 'פרק משנה', 'רמב״ם, פרק', 'רמב״ם, 3 פרקים', 'נ״ך יומי', 'הלכה יומית', 'חפץ חיים', 'תניא', 'ירושלמי'];
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const jerusalem = () => { const p = Object.fromEntries(clock.formatToParts(new Date()).map(x => [x.type, +x.value])); return new Date(Date.UTC(p.year, p.month - 1, p.day)); };
+  const months = {};
+  const dayOf = async date => {
+    const name = date.toISOString().slice(0, 7);
+    months[name] ??= fetch(`day/${name}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+    return (await months[name])?.[date.getUTCDate() - 1] ?? null;
+  };
+  let today = jerusalem(), shown = today, data = null, gold = [];
+  const hour = t => `${Math.floor(t / 60) % 24}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const learn = i => data?.o[i] || 'אין לימוד היום', whole = s => s.replace(/\S+-\S+/g, '<span class="nb">$&</span>');
+
+  // ---- Colours, as the page wears them now
+  const css = (n, e = root) => getComputedStyle(e).getPropertyValue(n).trim(), inks = e => [css('--mi', e), css('--mg', e)];
+  let ink; const wear = () => {
+    const night = { ink: '#1A2A47', gold: '#9A5B00', fill: ['#FFFBEF', '#F6EACB', '#E6CF9B'], tone: .62 };
+    ink = { m: [css('--mi'), css('--mg')], e: [css('--ei'), css('--eg')], word: { ink: css('--wi'), gold: css('--wg'), fill: [css('--w1'), css('--w2'), css('--w3')], tone: +css('--wt') }, band: night };
+  };
+
+  // ---- What is drawn. Each has the element that must be in view. The ornament stands still and is drawn only when something has changed; one that is alive is drawn all the time
+  const movers = []; let paused = calm; try { paused ||= localStorage.still === '1'; } catch { }
+  const seen = new IntersectionObserver(l => l.forEach(x => movers.filter(m => m.el === x.target).forEach(m => { if (x.isIntersecting && !m.on) wake(1700); m.on = x.isIntersecting; m.dirty = true; })), { rootMargin: '40px' });
+  const mover = (el, draw, alive = false) => { const m = { el, draw, alive, on: false, dirty: true, born: 0 }; movers.push(m); seen.observe(el); return m; };
+  let last = 0, cost = 0, soon = 0;
+  const wake = (ms = 1600) => { soon = Math.max(soon, performance.now() + ms); movers.forEach(m => { m.dirty = true; }); };
+  const tick = n => {
+    requestAnimationFrame(tick);
+    const quick = n < soon;
+    // 30 drawings a second are enough; on a weak device, fewer
+    if (document.hidden || !quick && (n - last < (cost > 14 ? 90 : cost > 7 ? 50 : 31))) return;
+    last = n; const before = performance.now(); let any = false;
+    for (const m of movers) { if (!m.on || !quick && !m.dirty && (paused || !m.alive)) continue; m.born ||= n; m.draw(n); m.dirty = false; any = true; }
+    if (any) cost = cost * .9 + (performance.now() - before) * .1;
+  };
+  const ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3, soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
+  // ---- The head: a few names of books and commentators float around the name of Yomam. What is searched for is coloured where it floats, and if it is not on the screen it comes down from above
+  const hero = $('.wall'), sky = $('.sky'), big = new WordOf($('#word')), ask = $('.box input'), said = $('.hit'), usual = said.textContent;
+  const lib = $$('.shelf').map(d => [$('summary', d).firstChild.data, $$('.open span', d).map(x => x.textContent)]);
+  // For the lines of letters: names that are short, one of each subject in its turn
+  const short = lib.map(([, l]) => [...new Set(l.map(n => n.replace(/\s*[([].*$/, '').replace(/,.*$/, '')))].filter(n => n.length < 24 && !/["'׳]/.test(n)));
+  const mixed = [...new Set(Array.from({ length: 60 }, (_, i) => short.flatMap(l => l.length > i ? [l[i * 7 % l.length]] : [])).flat())];
+  const plain = s => s.replace(/[\u0591-\u05BD\u05BF-\u05C7"'׳״]/g, '').replace(/\s+/g, ' ').trim();
+  let G; const show = (e, frames, o) => { if (!calm) e.animate(frames, { easing: 'ease-out', duration: 500, ...o }); };
+  // Every name once. A commentator that is a book on the shelves too is counted there. known: those that everyone learns, and they float more than the others
+  const always = ['מעין אומר', 'חן אבות'], bare = s => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '').replace(/\s+/g, ' ').trim(), brief = s => bare(s).replace(/\s*[([].*$/, '') || bare(s);
+  const known = new Set($$('.shelf [data-y]').map(x => x.textContent)), onOther = new Set($$('.shelf [data-p]').map(x => x.textContent)), [builtIn, ...sages] = sky.dataset.names.split('|');
+  const all = new Map(); lib.forEach(([k, l]) => l.forEach(n => all.has(n) || all.set(n, { n, k, t: brief(n), key: plain(n), sage: onOther.has(n), known: known.has(n) })));
+  sages.forEach((n, i) => all.has(n) || all.set(n, { n, k: '', t: brief(n), key: plain(n), sage: true, known: i < +builtIn }));
+  const found = q => (q = plain(q)).length < 2 ? [] : [...all.values()].filter(b => b.key.includes(q)).sort((a, b) => (b.key === q) - (a.key === q) || b.key.startsWith(q) - a.key.startsWith(q) || a.key.length - b.key.length);
+  const mix = l => { for (let i = l.length; i > 1;) { const k = Math.random() * i-- | 0; [l[i], l[k]] = [l[k], l[i]]; } return l; };
+  const turns = [[0, 1], [1, 1], [0, 0], [0, 1], [1, 0], [0, 0]], wells = {}; let turn = 0;
+  [0, 1].forEach(s => [0, 1].forEach(k => { wells[s + '' + k] = mix([...all.values()].filter(b => +b.sage === s && +b.known === k && b.t.length < 21 && !always.includes(b.t))); }));
+  // The next that is not in the air, and it goes to the end of its own
+  const nextName = () => { const w = wells[turns[turn++ % turns.length].join('')]; for (let i = 0; i < w.length; i++) { const b = w.shift(); w.push(b); if (!birds.some(x => x.b.t === b.t)) return b; } return w[0]; };
+  let birds = [], hits = [], S = null; const rnd = (a, z) => a + Math.random() * (z - a);
+  // The sky: W and H, where the middle is, and what is seen of it before scrolling
+  const measure = () => {
+    const b = hero.getBoundingClientRect(), r = $('.ask').getBoundingClientRect(), W = b.width, H = b.height, wide = W > 760, top = 66, low = Math.min(H, innerHeight) - 14, roof = r.top - b.top, floor = r.bottom - b.top;
+    S = { W, H, wide, top, low, roof, floor, cx: r.left - b.left + r.width / 2, cy: (roof + floor) / 2, rx: r.width / 2 + 16, ry: r.height / 2 + 14, many: wide ? Math.round(Math.min(26, Math.max(14, W * H / 62000))) : 5 };
+    // Where what comes down stops: over the name first, and then at its two sides
+    const side = S.cx - S.rx, lines = (n, a, z) => Array.from({ length: n }, (_, i) => a + (z - a) * (i + .5) / n);
+    S.goals = wide && side > 150 ? [{ x: S.cx, y: (top + roof) / 2, room: S.rx * 2 }, ...lines(3, roof + 10, floor - 60).flatMap(y => [{ x: W - side / 2, y, room: side - 30 }, { x: side / 2, y: y + 34, room: side - 30 }])]
+      : lines(wide ? 4 : 3, top, roof - 6).map(y => ({ x: S.cx, y, room: W - 40 }));
+  };
+  const drift = o => { const a = rnd(-.5, .5) + (Math.random() < .5 ? Math.PI : 0), v = rnd(9, 15) + o.d * 9; o.ux = Math.cos(a) * v; o.uy = Math.sin(a) * v * (S.wide ? 1 : .3); };
+  const make = (b, room = 0) => {
+    const e = document.createElement('span'), o = { b, e, d: Math.random(), a: 0, left: rnd(12, 34), vx: 0, vy: 0, turn: rnd(0, 6), pin: always.includes(b.t), goal: null }; if (o.pin) o.d = .8;
+    let f = room ? (S.wide ? 27 : 21) : (S.wide ? 16 : 13) + o.d * (S.wide ? 11 : 6); e.textContent = b.t; e.style.fontSize = f + 'px'; sky.append(e);
+    if (room && e.offsetWidth > room) e.style.fontSize = Math.max(12, f * room / e.offsetWidth) + 'px'; o.w = e.offsetWidth; o.h = e.offsetHeight; drift(o); birds.push(o); return o;
+  };
+  const drop = o => { o.e.remove(); birds.splice(birds.indexOf(o), 1); };
+  // How deep a name is in the middle: under 1 it is behind it, and is not seen
+  const depth = (o, x = o.x, y = o.y) => S.wide ? Math.hypot(...[(x - S.cx) / (S.rx + o.w / 2), (y - S.cy) / (S.ry + o.h / 2)].map(v => v * v)) ** .5 : y > S.roof - o.h / 2 && y < S.floor + o.h / 2 ? 0 : 2;
+  const apart = (o, x, y, gap) => birds.every(p => p === o || p.x === undefined || Math.abs(p.x - x) > (p.w + o.w) / 2 + gap || Math.abs(p.y - y) > (p.h + o.h) / 2 + gap * .5);
+  const settle = o => {
+    for (let i = 0; i < 260; i++) { const x = rnd(o.w / 2 + 10, S.W - o.w / 2 - 10), y = rnd(S.top + o.h / 2, (S.wide ? S.low : S.roof - 4) - o.h / 2); if (depth(o, x, y) > 1.08 && apart(o, x, y, i < 160 ? 26 : 6)) { o.x = x; o.y = y; return true; } }
+    return false;
+  };
+  const seenNow = o => o.a > .2 && depth(o) > 1.02 && o.x > o.w / 2 && o.x < S.W - o.w / 2 && o.y > S.top + o.h / 2 - 4 && o.y < S.low - o.h / 2 + 4;
+  const paint = (o, n) => { o.e.style.opacity = o.a.toFixed(3); o.e.style.transform = `translate(${(o.x - o.w / 2).toFixed(2)}px,${(o.y - o.h / 2 + Math.sin(n / 1700 + o.turn) * 3).toFixed(2)}px) rotate(${(Math.sin(n / 2600 + o.turn) * 1.6).toFixed(2)}deg)`; };
+  // What was found is full, and the others are weaker while it is shown, most of all one that it covers
+  const under = o => birds.some(p => p.goal && p !== o && Math.abs(p.x - o.x) < (p.w + o.w) / 2 + 6 && Math.abs(p.y - o.y) < (p.h + o.h) / 2);
+  const shine = o => o.gone ? 0 : o.hot ? 1 : (.3 + .42 * o.d) * (!hits.length ? 1 : under(o) ? 0 : S.wide ? .45 : .3);
+  const setSky = () => {
+    measure(); const names = [...always.map(n => all.get(n)).filter(Boolean)]; birds.slice().forEach(drop); while (names.length < S.many) { const b = nextName(); if (!names.includes(b)) names.push(b); }
+    names.forEach(b => { const o = make(b); if (!settle(o)) { drop(o); return; } if (paused) o.a = shine(o); paint(o, 0); }); if (hits.length) seek();
+  };
+  const seek = () => {
+    hits = found(ask.value); const is = new Set(hits); birds.forEach(o => { const hot = !o.gone && is.has(o.b) && (!!o.goal || seenNow(o)); if (o.goal && !hot) { o.gone = true; o.goal = null; o.ux = o.uy = 0; } else if (o.hot && !hot) drift(o); o.hot = hot; o.e.classList.toggle('hot', hot); });
+    const free = S.goals.filter(g => !birds.some(o => o.goal === g)); let more = Math.min(free.length, S.goals.length - birds.filter(o => o.hot).length);
+    for (const b of hits) {
+      if (more <= 0) break; if (birds.some(o => o.hot && o.b.t === b.t)) continue; birds.filter(o => o.b === b && !o.pin).forEach(drop);
+      const g = free.shift(), o = make(b, g.room); more--; Object.assign(o, { goal: g, hot: true, x: paused ? g.x : g.x + rnd(-50, 50), y: paused ? g.y : -30 - rnd(0, 60), a: paused ? 1 : 0, wait: free.length ? (S.goals.length - free.length - 1) * .13 : 0 }); o.e.classList.add('hot'); paint(o, 0);
+    }
+    if (paused) { birds.filter(o => o.gone).forEach(drop); birds.forEach(o => { o.a = shine(o); paint(o, 0); }); }
+  };
+  let before = 0, fresh = 0; const fly = n => {
+    requestAnimationFrame(fly); const dt = Math.min(.05, (n - before) / 1000); before = n; if (paused || !wallMover.on || document.hidden || !S) return;
+    for (const o of birds.slice()) {
+      if (o.goal) { if (o.wait > 0) { o.wait -= dt; continue; } const k = 1 - Math.exp(-dt * 2.6); o.x += (o.goal.x - o.x) * k; o.y += (o.goal.y - o.y) * k; }
+      else {
+        let ax = 0, ay = 0; const q = depth(o);
+        // The middle turns them away, and they turn away from one another
+        if (S.wide && q < 1.16) { let dx = (o.x - S.cx) / S.rx, dy = (o.y - S.cy) / S.ry; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; ax += dx * 46; ay += dy * 46; const u = o.ux * dx + o.uy * dy; if (u < 0) { o.ux -= 2 * u * dx; o.uy -= 2 * u * dy; } }
+        for (const p of birds) { if (p === o) continue; const x = o.x - p.x, y = o.y - p.y, gx = (o.w + p.w) / 2 + 16 - Math.abs(x), gy = (o.h + p.h) / 2 + 10 - Math.abs(y); if (gx > 0 && gy > 0) { const f = p.goal ? 150 : 34; if (gy < gx) ay += (y < 0 ? -1 : 1) * f; else ax += (x < 0 ? -1 : 1) * f; } }
+        // At the edges they turn back, so that no name is cut
+        const lowest = S.wide ? S.low : S.roof - 4, ex = o.w / 2 + 12, ey = o.h / 2; if (o.x < ex) { o.ux = Math.abs(o.ux); ax += 24; } if (o.x > S.W - ex) { o.ux = -Math.abs(o.ux); ax -= 24; }
+        if (o.y < S.top + ey) { o.uy = Math.abs(o.uy); ay += 24; } if (o.y > lowest - ey) { o.uy = -Math.abs(o.uy); ay -= 24; }
+        const slow = o.hot ? .12 : 1; o.vx += ((o.ux * slow + ax) - o.vx) * dt * 1.6; o.vy += ((o.uy * slow + ay) - o.vy) * dt * 1.6; o.x += o.vx * dt; o.y += o.vy * dt;
+        // After a while a name goes out, and another takes its turn elsewhere
+        if (!o.pin && !o.hot && !hits.length && (o.left -= dt) < 0) o.gone = true; if (o.gone && o.a < .02) { drop(o); continue; }
+      }
+      const to = depth(o) < 1 && !o.goal ? 0 : shine(o); o.a += (to - o.a) * (1 - Math.exp(-dt * (o.gone ? 4 : 2.6))); paint(o, n);
+    }
+    if (!hits.length && birds.length < S.many && n > fresh) { const o = make(nextName()); if (settle(o)) paint(o, n); else drop(o); fresh = n + 350; }
+  };
+  const build = () => { G = { wide: wideScreen.matches }; const wide = root.clientWidth > 760, room = $('.ask').clientWidth, tall = Math.min(innerHeight * (wide ? .32 : .2), room / 2.08); big.set('יומם', tall * 2.08, tall, { max: 999, row: wide ? 11.5 : 8.5, look: ink.word, words: mixed }); setSky(); };
+  // The light goes over the big name slowly, from side to side
+  const wallMover = mover(hero, n => { big.draw(calm ? 1 : ease((n - wallMover.born - 200) / 1400), { x: big.w * (paused ? .5 : .5 + .42 * Math.sin(n / 2600)), y: big.h * .2 }); }, true); requestAnimationFrame(fly);
+
+  // ---- The shelves
+  const rack = $('.shelves'), shelfOf = {};
+  const pullShelf = (b, on) => {
+    $('.open', rack)?.remove(); $$('button', rack).forEach(x => x.setAttribute('aria-expanded', x === b && on)); if (!on) return null;
+    const d = document.createElement('div'); d.className = 'open'; d.tabIndex = 0; d.setAttribute('role', 'region'); d.setAttribute('aria-label', b.firstChild.data);
+    for (const n of b.books) { const s = document.createElement('span'); s.textContent = n; d.append(s); }
+    let at = b; while (at.nextElementSibling?.offsetTop === b.offsetTop) at = at.nextElementSibling; at.after(d); return d;
+  };
+  $$('.shelf').forEach((d, i) => {
+    const b = document.createElement('button'), [k, l] = lib[i]; b.type = 'button'; b.append(...$('summary', d).childNodes); b.setAttribute('aria-expanded', 'false'); b.books = l; shelfOf[k] = b; d.replaceWith(b);
+    b.addEventListener('click', () => pullShelf(b, b.getAttribute('aria-expanded') !== 'true'));
+  });
+  let writing;
+  ask.addEventListener('input', () => {
+    const q = plain(ask.value); clearTimeout(writing); writing = setTimeout(seek, 260); said.classList.remove('none'); if (q.length < 2) { said.textContent = usual; return; }
+    const l = found(q); if (!l.length) { said.textContent = 'החיפוש לא מצא ספר או מפרש בשם הזה.'; said.classList.add('none'); return; }
+    const books = l.some(b => b.k), others = l.some(b => !b.k), i = document.createElement('i'); i.textContent = l.length === 1 ? 'יש ביומם: ' : `יש ביומם ${l.length} ${books && others ? 'ספרים ומפרשים' : books ? 'ספרים' : 'מפרשים'}: `;
+    said.replaceChildren(i, l.slice(0, 3).map(b => b.n).join(', ') + (l.length > 3 ? ' ועוד' : ''));
+  });
+  // Enter goes to the shelf that the book stands on, and for a commentator to the part of the commentaries
+  ask.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return; const l = found(ask.value), b = l.find(x => x.k) || l[0]; if (!b) return; ask.blur(); if (!b.k) { $('#perushim').scrollIntoView(); return; } const h = [b.n, b.k];
+    const d = pullShelf(shelfOf[h[1]], true), s = [...d.children].find(x => x.textContent === h[0]); s.className = 'hot'; d.scrollTop = s.offsetTop - d.offsetTop - 60; shelfOf[h[1]].scrollIntoView({ block: 'center' });
+  });
+
+  // ---- What the phone has
+  const inside = $('.inside'), sheet = $('.sheet'), edge = new Lines($('.edge')), band = new WordOf($('.words .panel canvas'));
+  const border = (lines, el, words) => { const thick = G.wide && el === sheet; lines.size(el.offsetWidth, el.offsetHeight, ...ink.e); Letters.frame(lines, thick ? [8, 12, 8] : [7.5, 10], gold, words, thick ? 5 : 3); };
+  const bandOf = (w, text, words, row = 7) => { const p = w.cv.parentElement; w.set(text, p.clientWidth - 14, p.clientHeight - 10, { today: gold, row: G.wide ? row : 6, look: ink.band, words }); };
+  mover(sheet, () => { edge.draw(); band.draw(1, { x: band.w / 2, y: band.h * .4 }); });
+  const says = $$('.say article'), terms = $$('.words p a'), pics = $$('.pic img');
+  const say = (i, hand) => {
+    const w = terms[i], id = w.hash.slice(1);
+    terms.forEach(x => { x.classList.toggle('at', x === w); x === w ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
+    says.forEach(s => s.classList.toggle('at', s.id === id));
+    pics.forEach(p => { const me = p.dataset.p === w.dataset.p; if (me && !p.src) p.src = p.dataset.src; if (me && hand && !p.classList.contains('at')) show(p, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }]); p.classList.toggle('at', me); });
+    if (!hand) return;
+    show($('.say'), [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 600, easing: 'cubic-bezier(.6,0,.2,1)' });
+    if (!G.wide) $('.sayc').scrollIntoView({ block: 'nearest' });
+  };
+  terms.forEach((w, i) => w.addEventListener('click', e => { e.preventDefault(); say(i, true); }));
+
+  // ---- The subjects
+  const own = ['כל ספר', 'כל קצב', 'כל יום', 'לבד', 'עם חברים'];
+  const sets = {
+    daf: Letters.shas, shnayim: Letters.chumash, halacha: Letters.turim, rambam: Letters.rambam, nach: Letters.nach, own,
+    mishna: ['ברכות', 'פאה', 'דמאי', 'כלאים', 'שביעית', 'תרומות', 'מעשרות', 'מעשר שני', 'חלה', 'ערלה', 'ביכורים', ...Letters.shas.slice(1)],
+    tehillim: ['ספר ראשון', 'ספר שני', 'ספר שלישי', 'ספר רביעי', 'ספר חמישי'], chok: ['תורה', 'נביאים', 'כתובים', 'משנה', 'גמרא', 'זוהר', 'הלכה', 'מוסר'],
+    tanya: ['ליקוטי אמרים', 'שער היחוד והאמונה', 'אגרת התשובה', 'אגרת הקודש', 'קונטרס אחרון'], chofetz: ['הלכות לשון הרע', 'הלכות רכילות'], yerushalmi: Letters.shas.slice(0, 28)
+  };
+  const toc = $('.toc'), books = $$('.sd'), rows = new Lines($('.lead2')), bookEdge = new Lines(document.createElement('canvas')), bookWord = new WordOf(document.createElement('canvas')), bookPanel = document.createElement('span');
+  bookEdge.cv.className = 'edge'; bookPanel.className = 'panel'; bookPanel.append(bookWord.cv); [bookPanel, bookEdge.cv].forEach(e => e.setAttribute('aria-hidden', 'true'));
+  const keyOf = b => b.id.slice(6), open = () => books.find(b => b.open); let near = null, glow = {}, bookAt = 0;
+  const layBook = () => {
+    if (!G) return;
+    const b = open(); toc.style.minHeight = '';
+    if (b) {
+      const d = $('.bd', b); if (bookPanel.parentElement !== d) { d.prepend(bookPanel); d.append(bookEdge.cv); }
+      border(bookEdge, d, sets[keyOf(b)]); bandOf(bookWord, $('summary b', b).textContent.replace('שניים מקרא ואחד תרגום', 'שניים מקרא').replace('משנה יומית, פרק משנה יומי', 'משנה יומית'), sets[keyOf(b)]);
+      if (wideScreen.matches) toc.style.minHeight = d.offsetHeight + 'px';
+    }
+    const all = toc.getBoundingClientRect(); rows.size(all.width, toc.offsetHeight, ...inks(toc));
+    if (G.wide) books.forEach(k => {
+      const r = $('summary i', k).getBoundingClientRect(), y = r.top - all.top + $('summary b', k).offsetHeight * .02 + 1;
+      rows.line([[r.right - all.left - 2, y], [r.left - all.left + 2, y]], 9, { words: sets[keyOf(k)], today: gold, key: k.id, a: .8 });
+    });
+    wake(300);
+  };
+  mover(toc, n => {
+    rows.draw(calm ? 1 : soft((n - rowsMover.born) / 1500), null, k => { const to = near === k ? 1 : open()?.id === k ? .95 : .5; return glow[k] = paused ? to : (glow[k] ?? to) + (to - (glow[k] ?? to)) * .15; });
+    if (open()) { bookEdge.draw(); bookWord.draw(calm ? 1 : ease((n - (bookAt || rowsMover.born)) / 1200), { x: bookWord.w / 2, y: bookWord.h * .4 }); }
+  });
+  const rowsMover = movers[movers.length - 1];
+  books.forEach(b => {
+    const s = $('summary', b);
+    s.addEventListener('click', e => { if (b.open && wideScreen.matches) e.preventDefault(); });
+    b.addEventListener('toggle', () => {
+      if (b.open) books.forEach(o => { if (o !== b) o.open = false; }); // also where the browser does not do it by itself
+      if (!b.open && wideScreen.matches && !open()) return;
+      bookAt = performance.now(); layBook(); if (b.open) { wake(1400); show($('.bd', b), [{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+    });
+    s.addEventListener('pointerenter', () => { near = b.id; wake(500); }); s.addEventListener('pointerleave', () => { near = null; wake(500); });
+  });
+  const pull = (key, scroll) => {
+    const b = $('#seder-' + CSS.escape(key)); if (!b) return false;
+    if (!b.open) { b.open = true; }
+    if (scroll) (wideScreen.matches ? $('#sdarim') : b).scrollIntoView();
+    return true;
+  };
+
+  // ---- The devices on their shelf. The board is a line of letters, and it is lit under the one that was chosen
+  const devs = $$('.dev'), ways = $$('.way article'), rackOf = $('.devs'), board = new Lines($('.devs>canvas')), wayEdge = new Lines(document.createElement('canvas')); wayEdge.cv.className = 'edge'; wayEdge.cv.setAttribute('aria-hidden', 'true');
+  let device = 'mahshev', glowAt = null, boardY = 0; const middle = () => { const d = devs.find(x => x.dataset.k === device); return d.offsetLeft + d.offsetWidth / 2; };
+  const layDevs = () => {
+    const a = ways.find(w => w.classList.contains('at')); a.append(wayEdge.cv); border(wayEdge, a, Letters.all);
+    const w = rackOf.clientWidth, wide = w > 700, f = $('.fr', devs[0]), y = boardY = devs[0].offsetTop + f.offsetTop + f.offsetHeight + (wide ? 8 : 5), h = wide ? 26 : 18; board.size(w, rackOf.offsetHeight, ...inks(rackOf));
+    board.line([[w, y + h / 2 + 1], [0, y + h / 2 + 1]], wide ? 15 : 11, { words: mixed, today: gold, a: .5 }); board.rules.push([[[w, y], [0, y]], 2, .9], [[[w, y + h], [0, y + h]], 1.2, .6]);
+    wake(300);
+  };
+  mover($('.inst'), () => { const to = middle(); glowAt = glowAt === null || paused ? to : glowAt + (to - glowAt) * .14; board.draw(1, { x: glowAt, y: boardY + 12, r: rackOf.clientWidth * .2 }); wayEdge.draw(); });
+  const enter = (key, scroll) => {
+    device = key; devs.forEach(g => { const me = g.dataset.k === key; g.setAttribute('aria-selected', me); g.tabIndex = me ? 0 : -1; });
+    ways.forEach(w => w.classList.toggle('at', w.id === key));
+    if (G) { layDevs(); wake(1200); show($('#' + key), [{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+    if (scroll) $('#hatkana').scrollIntoView();
+  };
+  devs.forEach((b, i) => {
+    b.addEventListener('click', () => { enter(b.dataset.k); const d = $('.way').getBoundingClientRect().top - innerHeight * .6; if (d > 0) scrollBy({ top: d, behavior: calm ? 'auto' : 'smooth' }); });
+    b.addEventListener('keydown', e => { const by = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (by) { const n = devs[(i + by + devs.length) % devs.length]; enter(n.dataset.k); n.focus(); e.preventDefault(); } });
+  });
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const android = /Android/.test(navigator.userAgent), here = apple ? 'iphone' : android ? 'android' : 'mahshev';
+  // On a phone the main word stays, and leads to what is said of the computer; beside it stands what this phone needs
+  if (here !== 'mahshev') {
+    const pc = $('.pc'), mine = $('.mine'); pc.href = '#mahshev'; pc.removeAttribute('download'); mine.hidden = false; $(`.rest [data-k=${here}]`).remove();
+    if (apple) { mine.href = '#iphone'; mine.removeAttribute('download'); $('span', mine).textContent = 'לטלפון הזה: אייפון'; }
+  }
+
+  // ---- The end of the book
+  const tam = new Lines($('.tam'));
+  const layEnd = () => {
+    const w = Math.min(560, $('.end .wrap').clientWidth - 36), n = 7; tam.size(w, n * 17 + 10, ...inks(tam.cv));
+    for (let i = 0; i < n; i++) { const half = w / 2 * (1 - i / n) ** 1.15, y = 12 + i * 17; tam.line([[w / 2 + half, y], [w / 2 - half, y]], 10 - i * .4, { from: i * 9, today: gold, a: .75 }); }
+  };
+  mover(tam.cv, () => tam.draw());
+
+  // ---- Another day
+  const date = $('.when b'), sides = $$('.ol a'), steps = $$('.when [data-step]');
+  const fill = () => {
+    const now = +shown === +today; if (data) { date.textContent = `${data.w}, ${data.h}`; $('.date').textContent = date.textContent; }
+    steps.forEach(b => { b.hidden = !data; }); $('.when .back').hidden = now || !data;
+    const text = i => data ? whole(learn(i)) : ''; sides.forEach(a => { $('span', a).innerHTML = text(+a.dataset.i); });
+    books.forEach(b => { const t = $('.today', b); if (!t) { $('summary span', b).textContent = 'בקצב ובימים שלכם'; return; }
+      const list = t.dataset.i.split(' '); $('summary span', b).innerHTML = text(+list[0]);
+      t.textContent = !data ? '' : `${now ? 'היום' : data.w}${list.length > 1 ? ':\n' + list.map(i => `${names[i]}: ${learn(i)}`).join('\n') : ': ' + learn(list[0])}`; });
+    if (data) { const z = data.z, pick = [['הנץ', 'הנץ'], ['סוף זמן קריאת שמע, גר', 'קריאת שמע, גר״א'], ['חצות', 'חצות'], ['פלג', 'פלג המנחה'], ['שקיעה', 'שקיעה'], ['צאת הכוכבים', 'צאת הכוכבים']];
+      $('.zm').hidden = false; $('.zm').innerHTML = '<h3>זמני היום בירושלים</h3>' + pick.map(([a, b]) => [b, z.find(x => x[0].startsWith(a))]).filter(x => x[1]?.[1] > 0).map(([b, x]) => `<div><span>${b}</span><span>${hour(x[1])}</span></div>`).join('');
+    }
+    gold = data ? Letters.all.filter(b => data.o.some(o => o?.includes(b))) : [];
+  };
+  let busy = false;
+  const step = async by => {
+    if (busy) return; busy = true; const next = new Date(+shown + by * 864e5), d = await dayOf(next); busy = false; if (!d) return;
+    data = d; shown = next; today = jerusalem(); fill(); arrange(); wake(1700);
+    sides.forEach((a, i) => show($('span', a), [{ opacity: 0, transform: `translateX(${by > 0 ? -14 : 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 30, fill: 'backwards' }));
+  };
+  steps.forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
+  $('.when .back').addEventListener('click', () => step(Math.round((today - shown) / 864e5)));
+
+  // ---- Links to a place inside
+  const byHash = scroll => {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch { }
+    if (h.startsWith('seder-')) return pull(h.slice(6), scroll);
+    if (h === 'perushim') return pull('shnayim', scroll);
+    // The app for the computer opens this page at #desktop, and what is new opens with the device
+    if (h === 'desktop') h = 'mahshev';
+    if (h === 'hadash') { const news = $(`#${here} .news`).parentElement; news.open = true; enter(here); if (scroll) news.scrollIntoView({ block: 'center' }); return true; }
+    if (['android', 'iphone', 'mahshev', 'car'].includes(h)) { enter(h, scroll); return true; }
+    if (h === 'shaar') { if (scroll) scrollTo(0, 0); return true; }
+    return false;
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+    const was = location.hash; history.pushState(null, '', a.hash);
+    if (byHash(true)) e.preventDefault(); else history.replaceState(null, '', was || location.pathname + location.search);
+  });
+  addEventListener('hashchange', () => byHash(true));
+
+  // ---- Stillness
+  const still = $('.still'), tell = () => { still.setAttribute('aria-pressed', paused); $('span', still).textContent = paused ? 'הפעלת התנועה באתר' : 'עצירת התנועה באתר'; };
+  still.addEventListener('click', () => { paused = !paused; try { localStorage.still = paused ? '1' : ''; } catch { } tell(); wake(100); }); tell();
+
+  // ---- The films
+  const films = $('dialog'), film = $('video', films);
+  const reel = b => { $$('.reel [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); film.poster = `video/${b.dataset.p}.webp`; film.src = `video/${b.dataset.v}.mp4`; film.setAttribute('aria-label', b.dataset.t); film.play().catch(() => { }); };
+  $$('[data-films]').forEach(b => b.addEventListener('click', () => { films.showModal(); reel($('.reel [data-v]')); }));
+  $$('.reel [data-v]').forEach(b => b.addEventListener('click', () => reel(b)));
+  films.addEventListener('click', e => { if (e.target === films || e.target.closest('.x')) films.close(); });
+  films.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); });
+
+  // ---- What comes in while scrolling: every thing once, when it is reached. Without motion, and what is already in view, stands in its place from the start
+  const comings = [['.part h2,.part .sub,.note,.when,.how', { transform: 'translateY(34px)' }], ['.shelves>button', { transform: 'translateX(46px)' }, 60, 3], ['.pair figure:nth-child(odd)', { transform: 'translateX(90px)' }], ['.pair figure:nth-child(even)', { transform: 'translateX(-90px)' }],
+    ['.ol li', { transform: 'translateX(40px)' }, 45, 10], ['.daily>.win', { transform: 'translateX(-90px) scale(.96)' }], ['.sd>summary', { transform: 'translateX(46px)' }, 0], ['.sheet', { transform: 'translateY(80px) scale(.95)' }], ['.dev', { transform: 'translateY(-70px)' }, 130, 4], ['.way', { transform: 'translateY(60px)' }], ['.end .wrap>*', { transform: 'translateY(24px)' }]];
+  const come = () => {
+    if (paused) return; const how = new Map(), narrow = root.clientWidth < 760;
+    const see = new IntersectionObserver(l => l.forEach(x => {
+      if (!x.isIntersecting && x.boundingClientRect.top > 0) return; const e = x.target, [from, delay] = how.get(e); see.unobserve(e); e.classList.remove('wait'); if (!x.isIntersecting || paused) return;
+      e.animate([{ opacity: 0, ...from }, { opacity: 1, transform: 'none' }], { duration: 800, delay, easing: 'cubic-bezier(.16,.8,.24,1)', fill: 'backwards' });
+    }), { rootMargin: '0px 0px -9% 0px' });
+    for (const [q, from, step = 0, of = 1] of comings) $$(q).forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight) return; how.set(e, [narrow ? { transform: from.transform.replace(/(-?\d+)px/, (_, n) => n * .45 + 'px') } : from, i % of * step]); e.classList.add('wait'); see.observe(e); });
+  };
+  // The strip above tells where one is
+  const links = $$('.top nav a[href^="#"]'), places = links.map(a => $(a.hash));
+  const pass = () => {
+    let at = -1; places.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .4) at = i; });
+    links.forEach((a, i) => i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  };
+
+  // ---- Begin
+  const arrange = () => { build(); border(edge, sheet); bandOf(band, 'יומם'); layBook(); layDevs(); layEnd(); wake(200); };
+  const start = async () => {
+    wear(); enter(here); say(4);
+    const [d] = await Promise.all([dayOf(today), document.fonts?.load('700 20px Sefer', 'יומם').catch(() => { })]); await document.fonts?.ready;
+    data = d;
+    byHash(false); fill(); arrange(); wake(4200); requestAnimationFrame(tick);
+    come(); pass(); addEventListener('scroll', pass, { passive: true });
+    if (location.hash && !byHash(true)) { try { $(location.hash)?.scrollIntoView(); } catch { } }
+    // The browser goes by itself to the place in the link once the pictures are here, and not to the head of its part
+    if (location.hash && document.readyState !== 'complete') {
+      let moved = false; ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { moved = true; }, { once: true, passive: true }));
+      addEventListener('load', () => setTimeout(() => { if (!moved) byHash(true); }, 60), { once: true });
+    }
+    let size = [innerWidth, innerHeight], later;
+    // On a phone the height changes with every scroll, when the strip of the address hides
+    addEventListener('resize', () => { if (innerWidth === size[0] && !wideScreen.matches) return; clearTimeout(later); later = setTimeout(() => { size = [innerWidth, innerHeight]; arrange(); }, 140); });
+    light.addEventListener('change', () => { wear(); arrange(); wake(300); });
+    $$('.bd details,.way details,.how').forEach(x => x.addEventListener('toggle', () => { layBook(); layDevs(); }));
+    $$('.pic img').forEach(p => p.addEventListener('load', () => { const h = sheet.offsetHeight; if (h !== edge.h) { border(edge, sheet); } }));
+  };
+  start();
+})();
+
+</script>
+</body>
+</html>
